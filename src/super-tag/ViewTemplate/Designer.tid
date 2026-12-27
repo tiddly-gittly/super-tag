@@ -1,6 +1,0 @@
-title: $:/plugins/linonetwo/super-tag/Designer
-class: st-design-modal
-subtitle: <<st-lingo Design>> · <$text text=<<stTag>>/>
-footer:
-
-<$supertag-designer tag=<<stTag>> />

@@ -3,8 +3,8 @@ title: $:/plugins/linonetwo/super-tag/Card
 \whitespace trim
 \define st-clean() <$list filter="[<stNote>!has<key>]" variable="empty"><$action-deletefield $tiddler=<<stNote>> $field=<<key>>/></$list>
 
-\procedure st-select()
-<$select tiddler=<<stNote>> field=<<key>> default="" class="st-control" tooltip=<<label>> actions=<<st-clean>>>
+\procedure st-select(classes:"st-control")
+<$select tiddler=<<stNote>> field=<<key>> default="" class=<<classes>> tooltip=<<label>> actions=<<st-clean>>>
   <option value=""><<st-lingo Empty>></option>
   <$list filter="[<choices>jsonindexes[]]" variable="index">
     <option value={{{ [<choices>jsonget<index>,[value]] }}}><$text text={{{ [<choices>jsonget<index>,[label]] }}}/></option>
@@ -27,7 +27,7 @@ title: $:/plugins/linonetwo/super-tag/Card
       </span>
     </$list>
     <label><span class="st-sr"><$text text=<<label>>/></span>
-      <$edit-text tag="input" tiddler=<<searchState>> class="st-control st-query" placeholder=<<searchLabel>> autoComplete="off"/>
+      <$edit-text tag="input" tiddler=<<searchState>> class="tc-edit-texteditor st-control st-query" placeholder=<<searchLabel>> autoComplete="off"/>
     </label>
     <$list filter="[<searchState>get[text]trim[]!match[]]" variable="query">
       <span class="st-results">
@@ -52,18 +52,17 @@ title: $:/plugins/linonetwo/super-tag/Card
 <%elseif [<kind>match[readonly]] %>
   <span class="st-readonly"><$text text=<<raw>>/> · <<st-lingo ReadOnly>></span>
 <%elseif [<kind>match[select]] %>
-  <<st-select>>
+  <<st-select "tc-edit-texteditor st-control">>
 <%elseif [<kind>match[validated]] %>
   <$supertag-validated tiddler=<<stNote>> field=<<key>> schema={{{ [<item>jsonextract[schema]] }}}/>
 <%else%>
-  <$edit-text tiddler=<<stNote>> field=<<key>> tag={{{ [<kind>match[textarea]else[input]] }}} type=<<kind>> class="st-control" placeholder=<<emptyLabel>> inputActions=<<st-clean>>/>
+  <$edit-text tiddler=<<stNote>> field=<<key>> tag={{{ [<kind>match[textarea]else[input]] }}} type=<<kind>> class="tc-edit-texteditor st-control" placeholder=<<emptyLabel>> inputActions=<<st-clean>>/>
 <%endif%>
 \end
 
 \procedure st-chip()
 <%if [<kind>match[select]] %>
   <label class="st-chip st-quick"><span class="st-label"><$text text=<<label>>/></span>
-    <span class="st-value st-select"><$text text={{{ [<choices>jsonindexes[]] :filter[<choices>jsonget<currentTiddler>,[value]match<raw>] :map[<choices>jsonget<currentTiddler>,[label]] +[else<raw>else<emptyLabel>] }}}/></span>
     <<st-select>>
   </label>
 <%elseif [<kind>match[boolean]] %>
@@ -99,8 +98,7 @@ title: $:/plugins/linonetwo/super-tag/Card
         <$list filter="[<tagName>!match[]]" variable="name">
           <span class="st-group-name"><span><$text text=<<name>>/></span>
             <$list filter="[<name>!is[system]]" variable="editable">
-              <$button class="tc-btn-invisible">
-                <$action-sendmessage $message="tm-modal" $param="$:/plugins/linonetwo/super-tag/Designer" stTag=<<name>>/>
+              <$button message="tm-edit-tiddler" param=<<name>>>
                 <<st-lingo Design>>
               </$button>
             </$list>

@@ -4,9 +4,9 @@ title: $:/plugins/linonetwo/super-tag/language/en-GB/Readme
 
 <<st-lingo DesignHint>>
 
-# Add the tag ''Book'' to a note and save. Click the tag → Design fields.
+# Add the tag ''Book'' to a note and save. Open the Book tiddler and click Edit.
 # Add a ''Status'' field, choose ''Single select'', enter `Wishlist, Reading, Finished` and pin it. Add another field for the author.
-# Save the template. Change the status directly or use ''All fields''. The template is shared; values are native fields on each individual note.
+# Save the Book tiddler. Change the status directly or use ''All fields''. The template is shared; values are native fields on each individual note.
 
 Tiddler references store the selected title. Pins live in the SuperTag's `st-pins` field; changing them never edits a shared TraitTag. For themes without the native tag row, enable the fallback in Control Panel → Settings → SuperTag.
 

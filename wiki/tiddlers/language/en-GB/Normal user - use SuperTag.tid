@@ -1,6 +1,6 @@
 title: language/en-GB/Normal user - use SuperTag
 
-Tag a note Book and save. Click Book → Design fields. Add Status (single select) and Author (tiddler reference), pin them and save the template.
+Tag a note Book and save. Edit the Book tiddler. Under Design fields, add Status (single select) and Author (tiddler reference), pin them and save Book.
 
 Every book now has a status selector next to its tags. Click All fields, search for the author's tiddler and select it. Collapse the editor to keep just the status and author link visible.
 

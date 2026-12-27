@@ -17,9 +17,10 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.SUPERTAG_CHROMIUM });
   try {
     const page = await browser.newPage();
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    page.on('dialog', (dialog) => dialog.accept());
     await page.goto(pathToFileURL(join(output, 'index.html')).href);
     await page.evaluate(() => {
       const wiki = $tw.wiki;
@@ -29,12 +30,24 @@ async function main() {
     });
     const a = page.locator('.tc-tiddler-frame[data-tiddler-title="A"]');
     const b = page.locator('.tc-tiddler-frame[data-tiddler-title="B"]');
-    const designer = page.locator('.st-designer');
+    const edit = page.locator('.tc-tiddler-edit-frame');
+    const designer = edit.locator('.st-template .st-designer');
+    const save = async () => {
+      await edit.locator('.tc-image-done-button').click();
+      await edit.waitFor({ state: 'detached' });
+    };
+    const cancel = async () => {
+      await edit.locator('.tc-image-cancel-button').click();
+      await edit.waitFor({ state: 'detached' });
+    };
     const field = (name, title = 'A') => page.evaluate(([key, note]) => $tw.wiki.getTiddler(note).fields[key], [name, title]);
     await a.locator('.tc-tag-label').click();
-    await a.locator('.st-design-tag').click();
+    assert.equal(await a.locator('.tc-drop-down .st-design-tag').count(), 0);
+    await a.locator('.tc-drop-down a').filter({ hasText: 'Reading list' }).click();
+    const tag = page.locator('.tc-tiddler-frame[data-tiddler-title="Reading list"]');
+    await tag.locator('.tc-tiddler-controls .tc-image-edit-button').click();
+    await designer.locator('.st-add').click();
     await designer.locator('.st-name').fill('title');
-    await designer.locator('.st-save').click();
     assert.ok(await designer.locator('[role=alert]').innerText());
     await designer.locator('.st-name').fill('状态');
     await designer.locator('.st-type').selectOption('select');
@@ -45,7 +58,11 @@ async function main() {
       await designer.locator('.st-type').last().selectOption(type);
       if (name === 'Link') await designer.locator('.st-pin input').last().check();
     }
-    await designer.locator('.st-save').click();
+    assert.equal(await page.locator('.tc-modal').count(), 0);
+    assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('Reading list')), false);
+    await save();
+    assert.ok(await field('st-schema', 'Reading list'));
+    assert.deepEqual(await field('tags', 'Reading list') ?? [], []);
     await a.locator('.st-quick select').selectOption('在读');
     assert.equal(await field('st-pins', 'Reading list'), '状态 page link');
     assert.equal(await a.locator('.tc-tags-wrapper .st-chip').count(), 3);
@@ -77,7 +94,7 @@ async function main() {
     await a.locator('.st-group-name button').click();
     await designer.locator('.st-name').nth(1).fill('Progress');
     await designer.locator('.st-row').last().locator('button').last().click();
-    await designer.locator('.st-save').click();
+    await save();
     assert.equal(await a.getByLabel('Progress').inputValue(), '0');
     assert.equal(await field('start'), '2026-12-25');
     await b.locator('.st-all').click();
@@ -89,9 +106,11 @@ async function main() {
     assert.equal(await field('page'), undefined);
     await page.setViewportSize({ width: 320, height: 600 });
     await a.locator('.st-group-name button').click();
-    await designer.locator('.st-save').scrollIntoViewIfNeeded();
+    await designer.locator('.st-add').scrollIntoViewIfNeeded();
     assert.ok(await designer.evaluate((node) => node.scrollWidth <= node.clientWidth));
-    await designer.locator('.st-actions button').first().click();
+    await designer.locator('.st-name').nth(1).fill('Unsaved');
+    await cancel();
+    assert.equal(JSON.parse(await field('st-schema', 'Reading list')).properties.page.title, 'Progress');
     await page.evaluate(() => {
       const wiki = $tw.wiki;
       wiki.setText('labels/en-GB/Progress', 'text', undefined, 'Stage');
@@ -142,15 +161,18 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('[data-tiddler-title="D"] .st-control').value === '2');
     assert.equal(await field('rank', 'C'), '2');
     const sharedBefore = await field('schema', 'Shared');
-    await c.locator('.tc-tag-label').click();
-    await c.locator('.st-design-tag').click();
-    await designer.locator('.st-save').click();
+    await c.locator('.st-all').click();
+    await c.locator('.st-group-name button').click();
+    await designer.locator('.st-inherited input').check();
+    await designer.locator('.st-inherited input').uncheck();
+    await save();
+    await c.locator('.st-collapse').click();
     await page.waitForFunction(() => !document.querySelector('[data-tiddler-title="C"] .st-chip'));
     assert.equal(await field('st-pins', 'Task'), '');
     await c.locator('.st-all').click();
     await c.locator('.st-group-name button').click();
     await designer.locator('.st-inherited input').check();
-    await designer.locator('.st-save').click();
+    await save();
     await c.locator('.st-collapse').click();
     await c.locator('.st-chip').waitFor();
     assert.equal(await field('st-pins', 'Task'), 'rank');
@@ -158,6 +180,80 @@ async function main() {
     await page.evaluate(() => $tw.wiki.setText('$:/config/SuperTag/BelowTags', 'text', undefined, 'yes'));
     await page.waitForFunction(() => !document.querySelector('.tc-tags-wrapper .st-chip'));
     assert.equal(await c.locator('.st-chip').count(), 1);
+    // Reproduce the Chinese tag created by the modal designer. Reading and
+    // cancelling must not migrate it. Saving only detaches the owned link.
+    const legacy = '$:/TraitTag/SuperTag/%E4%B9%A6%E7%B1%8D';
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.evaluate((title) => {
+      const wiki = $tw.wiki;
+      const schema = JSON.stringify({ type: 'object', properties: {
+        状态: { type: 'string', title: '状态', enum: ['在读', '已读'] },
+      } });
+      wiki.addTiddler({ title, schema, tags: ['$:/SuperTag/TraitTag'], 'st-owner': '书籍' });
+      wiki.addTiddler({ title: '书籍', tags: ['分类', title], 'st-pins': '状态', text: '原始正文' });
+      wiki.addTiddler({ title: '一本书', tags: ['书籍'], 状态: '在读' });
+      wiki.addTiddler({ title: '$:/StoryList', list: ['书籍', '一本书'] });
+    }, legacy);
+    const bookTag = page.locator('.tc-tiddler-frame[data-tiddler-title="书籍"]');
+    const book = page.locator('.tc-tiddler-frame[data-tiddler-title="一本书"]');
+    const oldSchema = await field('schema', legacy);
+    await book.locator('.tc-image-edit-button').click();
+    await edit.waitFor();
+    assert.equal(await designer.count(), 0);
+    await cancel();
+    await bookTag.locator('.tc-image-edit-button').click();
+    assert.equal(await designer.locator('.st-name').inputValue(), '状态');
+    await designer.locator('.st-pin input').uncheck();
+    await cancel();
+    assert.deepEqual(await field('tags', '书籍'), ['分类', legacy]);
+    assert.equal(await field('st-schema', '书籍'), undefined);
+    // An owned template may have been explicitly reused by another tag.
+    await page.evaluate((title) => $tw.wiki.addTiddler({ title: '共享书单', tags: [title] }), legacy);
+    await bookTag.locator('.tc-image-edit-button').click();
+    assert.match(await designer.locator('.st-inherited').innerText(), /状态/);
+    await save();
+    assert.deepEqual(await field('tags', '书籍'), ['分类', legacy]);
+    assert.equal(await field('st-schema', '书籍'), undefined);
+    await page.evaluate(() => $tw.wiki.deleteTiddler('共享书单'));
+    await bookTag.locator('.tc-image-edit-button').click();
+    await save();
+    assert.equal(await field('st-schema', '书籍'), oldSchema);
+    assert.equal(await field('schema', legacy), oldSchema);
+    assert.deepEqual(await field('tags', '书籍'), ['分类']);
+    assert.equal(await field('text', '书籍'), '原始正文');
+    assert.equal(await book.locator('.st-quick select').inputValue(), '在读');
+    assert.ok(!(await bookTag.innerText()).includes(legacy));
+    await bookTag.locator('.tc-image-edit-button').click();
+    assert.ok(!(await edit.locator('.tc-edit-tags').innerText()).includes(legacy));
+    assert.ok(!(await edit.innerText()).includes('st-schema'));
+    // A theme should be able to style the real controls with simple selectors.
+    await page.addStyleTag({ content: `
+      .tc-tiddler-frame :is(button,input,select),
+      .tc-tiddler-frame :is(input,select).tc-edit-texteditor {
+        border-radius: 17px;
+        background-color: rgb(19, 31, 55);
+      }` });
+    for (const input of [designer.locator('.st-add'), designer.locator('.st-name'), designer.locator('select'), book.locator('.st-quick select')]) {
+      assert.deepEqual(await input.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return [style.borderRadius, style.backgroundColor, style.opacity];
+      }), ['17px', 'rgb(19, 31, 55)', '1']);
+    }
+    await edit.locator('.tc-titlebar.tc-edit-texteditor').fill('藏书');
+    await designer.locator('.st-name').fill('阅读进度');
+    await save();
+    assert.equal(JSON.parse(await field('st-schema', '藏书')).properties.状态.title, '阅读进度');
+    assert.equal(await field('st-pins', '藏书'), '状态');
+    assert.deepEqual(await field('tags', '藏书'), ['分类']);
+    assert.equal(await field('状态', '一本书'), '在读');
+    const renamed = page.locator('.tc-tiddler-frame[data-tiddler-title="藏书"]');
+    await renamed.locator('.tc-image-edit-button').click();
+    await designer.locator('.st-tools button').last().click();
+    await save();
+    assert.equal(await field('st-schema', '藏书'), undefined);
+    assert.equal(await field('st-pins', '藏书'), undefined);
+    assert.equal(await field('状态', '一本书'), '在读');
+    assert.deepEqual(await field('tags', '藏书'), ['分类']);
     assert.deepEqual(errors, []);
     console.log('Card and designer checks passed');
   } finally {

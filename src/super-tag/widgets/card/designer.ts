@@ -1,31 +1,27 @@
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
-import { type Field, keyOf, marker, readTemplate, serialize, sharedProperties, types, validate } from './template';
+import { type Field, keyOf, legacyTemplate, readTemplate, serialize, sharedProperties, types, validate } from './template';
 import { button, element, option, translator } from './ui';
 
 export class Designer extends Widget {
   public render(parent: HTMLElement, nextSibling: Element | null) {
     this.parentDomNode = parent;
     this.computeAttributes();
-    const tag = this.getAttribute('tag');
-    if (!tag || tag.startsWith('$:/')) return;
-    const title = `$:/TraitTag/SuperTag/${encodeURIComponent(tag)}`;
-    const original = $tw.wiki.getTiddler(title);
-    const source = $tw.wiki.getTiddler(tag);
+    const title = this.getVariable('currentTiddler');
+    const source = $tw.wiki.getTiddler(title);
+    const tag = source?.getFieldString('draft.of');
+    if (!source || !tag || tag.startsWith('$:/')) return;
     const t = translator();
-    const close = () => {
-      this.dispatchEvent({ type: 'tm-close-tiddler' });
-    };
     const root = parent.ownerDocument.createElement('div');
     root.className = 'st-ui st-designer';
     parent.insertBefore(root, nextSibling);
     this.domNodes.push(root);
 
-    const loaded = original ? readTemplate(original.getFieldString('schema')) : [];
-    const shared = sharedProperties(tag, title);
-    const inUse = () => $tw.wiki.getTiddlersWithTag(title).some((name) => name !== tag);
-    if (!loaded || !shared || inUse() || (original && (original.fields['st-owner'] !== tag || !original.fields.tags?.includes(marker)))) {
+    const legacy = legacyTemplate(source);
+    const raw = legacy?.schema ?? source.getFieldString('st-schema');
+    const loaded = raw ? readTemplate(raw) : [];
+    const shared = sharedProperties(title, legacy?.title);
+    if (!loaded || !shared) {
       element(root, 'div', 'st-error', t('Conflict'));
-      button(root, t('Cancel'), close);
       return;
     }
     const fields: Field[] = loaded;
@@ -37,14 +33,17 @@ export class Designer extends Widget {
       pinned: property['x-st-pin'] === true,
     }));
     const allFields = () => [...inherited, ...fields];
-    if (source?.hasField('st-pins')) {
+    if (source.hasField('st-pins')) {
       const pinned = source.getFieldList('st-pins');
       for (const field of allFields()) field.pinned = pinned.includes(keyOf(field));
     }
-    element(root, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length}`);
+    if (legacy) element(root, 'div', 'st-hint', t('Migrate'));
+    const error = element(root, 'div', 'st-error');
+    error.setAttribute('role', 'alert');
     const preview = element(root, 'div', 'st-preview');
     const previewPins = () => {
       preview.replaceChildren();
+      if (!allFields().length) return;
       element(preview, 'span', 'st-label', t('Preview'));
       for (const field of allFields().filter((f) => f.pinned)) {
         const chip = element(preview, 'span', 'st-example', field.label || t('Label'));
@@ -52,16 +51,39 @@ export class Designer extends Widget {
       }
       element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
+    // Always merge into the latest TW draft: title, body and ordinary tags may
+    // have changed since render. Native save/cancel owns the actual tag.
+    const updateDraft = () => {
+      previewPins();
+      const current = $tw.wiki.getTiddler(title);
+      const existing = sharedProperties(title, legacy?.title);
+      if (!current || current.getFieldString('draft.of') !== tag || !existing) {
+        error.textContent = t('Conflict');
+        return;
+      }
+      const invalid = validate(fields, [...existing.keys()]);
+      error.textContent = invalid ? `${t(invalid)} ${t('NotApplied')}` : '';
+      if (invalid) return;
+      const pins = allFields().filter((field) => field.pinned).map(keyOf);
+      const draft = new $tw.Tiddler(current, {
+        ...(legacy ? { tags: current.fields.tags?.filter((name) => name !== legacy.title) } : {}),
+        'st-schema': fields.length ? serialize(fields) : undefined,
+        'st-pins': allFields().length ? $tw.utils.stringifyList(pins) : undefined,
+      }, $tw.wiki.getModificationFields());
+      $tw.wiki.addTiddler(draft);
+    };
     const pinControl = (row: HTMLElement, field: Field) => {
-      const label = element(row, 'label', 'st-pin');
+      const label = element(row, 'label', 'tc-checkbox st-pin');
       const pin = element(label, 'input', '');
       pin.type = 'checkbox';
       pin.checked = field.pinned;
+      label.classList.toggle('tc-checkbox-checked', pin.checked);
       pin.onchange = () => {
         field.pinned = pin.checked;
-        previewPins();
+        label.classList.toggle('tc-checkbox-checked', pin.checked);
+        updateDraft();
       };
-      label.append(t('Pin'));
+      element(label, 'span', '', t('Pin'));
     };
     if (inherited.length) element(root, 'div', 'st-hint', t('Shared'));
     for (const field of inherited) {
@@ -76,50 +98,17 @@ export class Designer extends Widget {
       rows.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
     };
     button(root, `＋ ${t('Add')}`, add, 'st-add');
-    element(root, 'div', 'st-hint', t('Hint'));
-    const error = element(root, 'div', 'st-error');
-    error.setAttribute('role', 'alert');
-    const actions = element(root, 'div', 'st-actions');
-    button(actions, t('Cancel'), close);
-    button(actions, t('Save'), () => {
-      const existing = sharedProperties(tag, title);
-      if (!existing || $tw.wiki.getTiddler(tag) !== source || $tw.wiki.getTiddler(title) !== original || inUse()) {
-        error.textContent = t('Conflict');
-        return;
-      }
-      const invalid = validate(fields, [...existing.keys()]);
-      if (invalid || (!allFields().length && !original)) {
-        error.textContent = t(invalid ?? 'Invalid');
-        return;
-      }
-      const tags = [...(source?.fields.tags ?? [])];
-      if (fields.length && !tags.includes(title)) tags.push(title);
-      if (!fields.length && tags.includes(title)) tags.splice(tags.indexOf(title), 1);
-      const wiki = $tw.wiki;
-      if (fields.length || original) {
-        wiki.addTiddler(
-          new $tw.Tiddler(wiki.getCreationFields(), original ?? {}, {
-            title,
-            'st-owner': tag,
-            tags: original?.fields.tags ?? [marker],
-            schema: serialize(fields),
-          }, wiki.getModificationFields()),
-        );
-      }
-      const pins = $tw.utils.stringifyList(allFields().filter((field) => field.pinned).map(keyOf));
-      wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(), source ?? {}, { title: tag, tags, 'st-pins': pins }, wiki.getModificationFields()));
-      close();
-    }, 'st-save');
+    element(root, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
 
     function draw() {
       rows.replaceChildren();
       fields.forEach((field, index) => {
         const row = element(rows, 'div', 'st-row');
-        const name = element(row, 'input', 'st-name');
+        const name = element(row, 'input', 'tc-edit-texteditor st-name');
         name.placeholder = t('Label');
         name.setAttribute('aria-label', t('Label'));
         name.value = field.label;
-        const type = element(row, 'select', 'st-type');
+        const type = element(row, 'select', 'tc-edit-texteditor st-type');
         type.setAttribute('aria-label', t('Type'));
         for (const kind of types) option(type, kind, t(kind));
         type.value = field.type;
@@ -129,34 +118,40 @@ export class Designer extends Widget {
           fields.splice(index, 1);
           fields.splice(index + offset, 0, field);
           draw();
+          updateDraft();
         };
         const up = button(tools, '↑', () => {
           move(-1);
         });
         up.disabled = index === 0;
         up.title = t('Up');
+        up.setAttribute('aria-label', up.title);
         const down = button(tools, '↓', () => {
           move(1);
         });
         down.disabled = index === fields.length - 1;
         down.title = t('Down');
-        button(tools, '×', () => {
+        down.setAttribute('aria-label', down.title);
+        const remove = button(tools, '×', () => {
           fields.splice(index, 1);
           draw();
-        }).title = t('Remove');
-        const values = element(row, 'input', 'st-options');
+          updateDraft();
+        });
+        remove.title = t('Remove');
+        remove.setAttribute('aria-label', remove.title);
+        const values = element(row, 'input', 'tc-edit-texteditor st-options');
         values.placeholder = t('Options');
         values.setAttribute('aria-label', t('Options'));
         values.value = field.choices;
         values.oninput = () => {
           field.choices = values.value;
-          previewPins();
+          updateDraft();
         };
         values.hidden = field.type !== 'select';
         type.onchange = () => {
           field.type = type.value;
           values.hidden = type.value !== 'select';
-          previewPins();
+          updateDraft();
         };
         const update = () => {
           field.label = name.value;
@@ -164,13 +159,12 @@ export class Designer extends Widget {
         };
         name.oninput = () => {
           update();
-          previewPins();
+          updateDraft();
         };
         update();
       });
       previewPins();
     }
-    if (fields.length || inherited.length) draw();
-    else add();
+    draw();
   }
 }

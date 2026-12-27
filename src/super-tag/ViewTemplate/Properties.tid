@@ -2,6 +2,8 @@ title: $:/plugins/linonetwo/super-tag/Properties
 tags: $:/tags/ViewTemplate/Tags
 
 \whitespace trim
-<$list filter="[{$:/config/SuperTag/BelowTags}!match[yes]then<storyTiddler>tags[]tags[]tags[]match[$:/SuperTag/TraitTag]]" variable="marker">
-  <$supertag-card tiddler=<<storyTiddler>>/>
-</$list>
+<%if [{$:/config/SuperTag/BelowTags}!match[yes]] %>
+  <%if [<storyTiddler>tags[]has[st-schema]] [<storyTiddler>tags[]tags[]tag[$:/SuperTag/TraitTag]] %>
+    <$supertag-card tiddler=<<storyTiddler>>/>
+  <%endif%>
+<%endif%>

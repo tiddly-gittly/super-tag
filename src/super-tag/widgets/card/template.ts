@@ -1,12 +1,14 @@
 import type { JSONSchema4 } from 'json-schema';
+import type { Tiddler } from 'tiddlywiki';
 import { translateSchema } from '../utils/translateSchema';
 
 export const types = ['text', 'select', 'tiddler', 'date', 'number', 'boolean'];
 export const marker = '$:/SuperTag/TraitTag';
 export const reserved = new Set(
-  'title text type tags list created creator modified modifier draft.of draft.title revision _canonical_uri plugin-type module-type schema __proto__ prototype constructor'.split(
-    ' ',
-  ),
+  'title text type tags list created creator modified modifier draft.of draft.title revision _canonical_uri plugin-type module-type schema st-schema st-pins st-owner __proto__ prototype constructor'
+    .split(
+      ' ',
+    ),
 );
 
 export interface Field {
@@ -76,7 +78,21 @@ export function readTemplate(raw: string): Field[] | undefined {
   }
 }
 
-export function sharedProperties(tag: string, own: string) {
+// Only the previous designer's private, losslessly editable template is eligible.
+// Hand-authored or shared TraitTags must keep their existing links.
+export function legacyTemplate(draft: Tiddler) {
+  const tag = draft.getFieldString('draft.of');
+  if (!tag || draft.hasField('st-schema') || !draft.fields.tags?.length) return;
+  const title = `$:/TraitTag/SuperTag/${encodeURIComponent(tag)}`;
+  if (!draft.fields.tags.includes(title)) return;
+  const trait = $tw.wiki.getTiddler(title);
+  if (!trait?.fields.tags?.includes(marker) || trait.fields['st-owner'] !== tag) return;
+  if ($tw.wiki.getTiddlersWithTag(title).some((name) => name !== tag && name !== draft.fields.title)) return;
+  const schema = trait.getFieldString('schema');
+  if (readTemplate(schema)) return { title, schema };
+}
+
+export function sharedProperties(tag: string, own?: string) {
   const result = new Map<string, JSONSchema4>();
   for (const title of $tw.wiki.getTiddler(tag)?.fields.tags ?? []) {
     if (title === own) continue;

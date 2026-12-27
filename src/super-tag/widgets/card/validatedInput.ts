@@ -16,7 +16,7 @@ export class ValidatedInput extends Widget {
     if (!key || reserved.has(key)) return;
     const schema = JSON.parse(this.getAttribute('schema') ?? '{}') as JSONSchema4;
     const input = parent.ownerDocument.createElement('input');
-    input.className = 'st-control';
+    input.className = 'tc-edit-texteditor st-control';
     const numeric = schema.type === 'number' || schema.type === 'integer';
     const datetime = schema.format === 'datetime-local';
     input.type = numeric ? 'number' : datetime ? 'datetime-local' : schema.format === 'email'

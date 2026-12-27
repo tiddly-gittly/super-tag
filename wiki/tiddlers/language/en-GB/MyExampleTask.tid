@@ -14,4 +14,4 @@ Expand All fields and press this button to update the counter:
   <$action-setfield tiddler=<<currentTiddler>> completedCount="1" />
 </$button>
 
-Click the Task tag → Design fields to choose which fields stay visible after collapsing the editor.
+Edit the Task tiddler to choose which fields stay visible after collapsing the editor.

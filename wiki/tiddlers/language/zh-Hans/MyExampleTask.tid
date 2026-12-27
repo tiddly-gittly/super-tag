@@ -14,4 +14,4 @@ title: 我的示例任务
   <$action-setfield tiddler=<<currentTiddler>> completedCount="1" />
 </$button>
 
-点击「任务」标签 → 设计字段，勾选你希望收起后仍能看到的字段。
+编辑「任务」条目，在「设计字段」中勾选你希望收起后仍能看到的字段。

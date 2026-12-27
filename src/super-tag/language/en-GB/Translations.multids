@@ -4,7 +4,7 @@ Name: SuperTag
 Description: Auto generate input form on a tiddler by simply adding a SuperTag to it. Create a SuperTag by compositing existing TraitTags.
 BelowTags: Place the summary below tags (for themes without the standard tag row)
 Design: Design fields
-DesignHint: Click a regular tag on a note and choose “Design fields”. Once saved, the fields are available on all notes with this tag.
+DesignHint: Edit the tag tiddler and design fields below its tags. Save the tiddler to make the fields available on all notes with this tag.
 Fields: All fields
 Collapse: Collapse
 Empty: Empty
@@ -28,8 +28,8 @@ ReadOnly: Read only
 Conflict: The template changed elsewhere or is shared with another tag. Check the source template and try again.
 Invalid: Use unique field names. Avoid reserved names and fields from other templates.
 InvalidOptions: Provide at least two distinct options.
-Save: Save template
-Cancel: Cancel
+Migrate: Saving will move the old template here and detach its generated tag. The original template tiddler will be kept.
+NotApplied: This change has not been applied. Saving will use the last valid settings.
 text: Text
 number: Number
 date: Date
