@@ -18,6 +18,7 @@ See following resources to learn how to use:
 ## Storage and compatibility
 
 - Use TiddlyWiki 5.3.8 or later. The summary shares the native tag row. For custom themes without that hook, enable **Place the summary below tags** in Control Panel → Settings → SuperTag.
+- The story uses `$:/tags/ViewTemplate/Tags` for the summary. Hosts that transclude only plugin templates from `$:/tags/ViewTemplate` get the full form for the current tiddler without having to detect SuperTag or invoke its widgets.
 - `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides all pins. Unconfigured legacy templates show the first two populated fields. Pinning a shared field does not change its TraitTag.
 - The designer writes only `st-schema` and `st-pins` on the tag tiddler. It does not modify ordinary tags or shared TraitTags.
 - Renaming a label preserves its key. Removing a definition never deletes stored values. A `{"type":"string","format":"tiddler"}` reference stores a single title, not a rename-tracking ID.

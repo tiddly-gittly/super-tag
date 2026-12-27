@@ -151,11 +151,29 @@ async function main() {
       wiki.addTiddler({ title: 'Task', tags: ['Shared'] });
       wiki.addTiddler({ title: 'C', tags: ['Task'], rank: '3' });
       wiki.addTiddler({ title: 'D', text: '<$supertag-form tiddler="C"/> <$json-editor-form filter="[[Shared]get[schema]]" tiddler="C"/>' });
-      wiki.addTiddler({ title: '$:/StoryList', list: ['C', 'D'] });
+      // A host can embed plugin view templates without knowing which plugins
+      // are installed. Its story tiddler differs from the item being edited.
+      wiki.addTiddler({
+        title: 'Host',
+        text: `<$tiddler tiddler="C">
+          <$list filter="[all[shadows+tiddlers]tag[$:/tags/ViewTemplate]prefix[$:/plugins/]]" variable="part">
+            <$transclude tiddler=<<part>>/>
+          </$list>
+        </$tiddler>`,
+      });
+      wiki.addTiddler({ title: '$:/StoryList', list: ['C', 'D', 'Host'] });
     });
     const c = page.locator('.tc-tiddler-frame[data-tiddler-title="C"]');
     const d = page.locator('.tc-tiddler-frame[data-tiddler-title="D"]');
+    const host = page.locator('.tc-tiddler-frame[data-tiddler-title="Host"]');
     assert.equal((await c.locator('.st-chip').innerText()).replace(/\s+/g, ''), 'rank3');
+    assert.equal(await c.locator('.st-card').count(), 1);
+    assert.equal(await host.getByLabel('rank').inputValue(), '3');
+    assert.equal(await host.locator('.st-all, .st-design').count(), 0);
+    await host.getByLabel('rank').fill('5');
+    await host.getByLabel('rank').blur();
+    assert.equal(await field('rank', 'C'), '5');
+    assert.equal(await field('rank', 'Host'), undefined);
     await d.locator('.st-control').nth(1).fill('2');
     await d.locator('.st-control').nth(1).blur();
     await page.waitForFunction(() => document.querySelector('[data-tiddler-title="D"] .st-control').value === '2');
@@ -180,6 +198,8 @@ async function main() {
     await page.evaluate(() => $tw.wiki.setText('$:/config/SuperTag/BelowTags', 'text', undefined, 'yes'));
     await page.waitForFunction(() => !document.querySelector('.tc-tags-wrapper .st-chip'));
     assert.equal(await c.locator('.st-chip').count(), 1);
+    assert.equal(await c.locator('.st-card').count(), 1);
+    assert.equal(await host.getByLabel('rank').inputValue(), '2');
     // Editing a Chinese tag must preserve its ordinary tags and text.
     await page.setViewportSize({ width: 1000, height: 800 });
     await page.evaluate(() => {
