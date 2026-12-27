@@ -1,7 +1,8 @@
 /* global describe, it, expect, afterEach, $tw */
 describe('SuperTag schema', function () {
-  const { execute } = $tw.modules.execute('$:/plugins/linonetwo/super-tag/agent/schema.js', '');
   const { wiki } = $tw;
+  const tool = wiki.getTiddler('$:/plugins/linonetwo/super-tag/agent/schema.js');
+  const { execute } = $tw.modules.execute(tool.fields.title, '');
   const title = 'tests/super-tag/整理笔记';
   const base = 'tests/super-tag/基础';
   const task = 'tests/super-tag/任务';
@@ -12,6 +13,17 @@ describe('SuperTag schema', function () {
     for (const name of [title, base, task, trait, language]) wiki.deleteTiddler(name);
     if (originalLanguage) wiki.addTiddler(originalLanguage);
     else wiki.deleteTiddler('$:/language');
+  });
+
+  it('lists the schema arguments on the module and keeps WMO independently discoverable', function () {
+    expect(tool.hasTag('$:/tags/AI/Tool')).toBe(true);
+    const schema = JSON.parse(tool.fields.parameters);
+    expect(schema.required).toEqual(['title']);
+    for (const key of ['title', 'field']) {
+      expect(schema.properties[key].type).toBe('string');
+      expect(tool.fields.description).toContain(key);
+    }
+    expect(wiki.getTiddler('$:/plugins/linonetwo/wmo/agent/Describe').hasTag('$:/tags/AI/Prompt/Describe')).toBe(true);
   });
 
   it('merges translated traits in tag order and reads individual fields without editing', function () {
