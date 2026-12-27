@@ -1,7 +1,7 @@
-import type { Widget, ITiddlerFields } from 'tiddlywiki';
-import { type ISuperTagData, getSuperTagTraits } from './getTraits';
-import { mergeSchema } from './mergeSchema';
 import type { JSONSchema4 } from 'json-schema';
+import type { ITiddlerFields, Widget } from 'tiddlywiki';
+import { getSuperTagTraits, type ISuperTagData } from './getTraits';
+import { mergeSchema } from './mergeSchema';
 import { translateSchema } from './translateSchema';
 
 export function getFullSchemaFromCurrentTiddler(currentTiddlerTitle: string) {

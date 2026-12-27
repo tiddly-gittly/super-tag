@@ -4,7 +4,9 @@ import { translateSchema } from '../utils/translateSchema';
 export const types = ['text', 'select', 'tiddler', 'date', 'number', 'boolean'];
 export const marker = '$:/SuperTag/TraitTag';
 export const reserved = new Set(
-  'title text type tags list created creator modified modifier draft.of draft.title revision _canonical_uri plugin-type module-type schema __proto__ prototype constructor'.split(' '),
+  'title text type tags list created creator modified modifier draft.of draft.title revision _canonical_uri plugin-type module-type schema __proto__ prototype constructor'.split(
+    ' ',
+  ),
 );
 
 export interface Field {

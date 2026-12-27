@@ -1,26 +1,33 @@
+import { widget as Widget } from '$:/core/modules/widgets/widget.js';
 import type { JSONSchema4 } from 'json-schema';
 import type { IChangedTiddlers } from 'tiddlywiki';
-import { widget as Widget } from '$:/core/modules/widgets/widget.js';
 import { getFullSchemaFromFilter } from '../utils/getFullSchema';
 import { getSuperTagTraits } from '../utils/getTraits';
 import { Designer } from './designer';
 import { fieldType, reserved, types } from './template';
-import { ValidatedInput } from './validatedInput';
 import { translator } from './ui';
+import { ValidatedInput } from './validatedInput';
 
 const template = '$:/plugins/linonetwo/super-tag/Card';
 
 function describe(key: string, schema: JSONSchema4, tag: string) {
   let kind = fieldType(schema);
   const options = (schema.options as { enum_titles?: string[] } | undefined)?.enum_titles;
-  const choices = Array.isArray(schema.enum) ? schema.enum.map((value, index) => ({
-    value: String(value as string | number | boolean), label: options?.[index] ?? String(value as string | number | boolean),
-  })) : [];
-  if (reserved.has(key) || schema.readOnly || schema.readonly || schema.$ref || schema.oneOf || schema.anyOf ||
-      ![...types, 'integer', 'color', 'email', 'url', 'uri', 'datetime-local', 'textarea'].includes(kind)) {
+  const choices = Array.isArray(schema.enum)
+    ? schema.enum.map((value, index) => ({
+      value: String(value as string | number | boolean),
+      label: options?.[index] ?? String(value as string | number | boolean),
+    }))
+    : [];
+  if (
+    reserved.has(key) || schema.readOnly || schema.readonly || schema.$ref || schema.oneOf || schema.anyOf ||
+    ![...types, 'integer', 'color', 'email', 'url', 'uri', 'datetime-local', 'textarea'].includes(kind)
+  ) {
     kind = 'readonly';
-  } else if (kind === 'number' || kind === 'integer' || kind === 'datetime-local' || schema.pattern ||
-      schema.minLength !== undefined || schema.maxLength !== undefined || ['email', 'uri', 'url'].includes(kind)) {
+  } else if (
+    kind === 'number' || kind === 'integer' || kind === 'datetime-local' || schema.pattern ||
+    schema.minLength !== undefined || schema.maxLength !== undefined || ['email', 'uri', 'url'].includes(kind)
+  ) {
     kind = 'validated';
   }
   return { tag, label: schema.title || key, description: schema.description ?? key, kind, choices, schema };
@@ -76,7 +83,9 @@ class Form extends Widget {
     }
     const t = translator();
     const variables = {
-      emptyLabel: t('Empty'), searchLabel: t('Search'), clearLabel: t('Clear'),
+      emptyLabel: t('Empty'),
+      searchLabel: t('Search'),
+      clearLabel: t('Clear'),
       stNote: this.note,
       stCompact: this.compact ? 'yes' : 'no',
       stFields: JSON.stringify(Object.fromEntries(fields)),
@@ -85,7 +94,8 @@ class Form extends Widget {
       stAuto: configured ? 'no' : 'yes',
     };
     this.makeChildWidgets([{
-      type: 'transclude', attributes: { tiddler: { type: 'string', value: template } },
+      type: 'transclude',
+      attributes: { tiddler: { type: 'string', value: template } },
     }], { variables });
     this.renderChildren(parent, nextSibling);
   }

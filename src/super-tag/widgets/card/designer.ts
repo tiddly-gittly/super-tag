@@ -12,7 +12,9 @@ export class Designer extends Widget {
     const original = $tw.wiki.getTiddler(title);
     const source = $tw.wiki.getTiddler(tag);
     const t = translator();
-    const close = () => { this.dispatchEvent({ type: 'tm-close-tiddler' }); };
+    const close = () => {
+      this.dispatchEvent({ type: 'tm-close-tiddler' });
+    };
     const root = parent.ownerDocument.createElement('div');
     root.className = 'st-ui st-designer';
     parent.insertBefore(root, nextSibling);
@@ -28,7 +30,11 @@ export class Designer extends Widget {
     }
     const fields: Field[] = loaded;
     const inherited: Field[] = Array.from(shared, ([key, property]) => ({
-      key, label: property.title || key, type: 'text', choices: '', pinned: property['x-st-pin'] === true,
+      key,
+      label: property.title || key,
+      type: 'text',
+      choices: '',
+      pinned: property['x-st-pin'] === true,
     }));
     const allFields = () => [...inherited, ...fields];
     if (source?.hasField('st-pins')) {
@@ -51,7 +57,10 @@ export class Designer extends Widget {
       const pin = element(label, 'input', '');
       pin.type = 'checkbox';
       pin.checked = field.pinned;
-      pin.onchange = () => { field.pinned = pin.checked; previewPins(); };
+      pin.onchange = () => {
+        field.pinned = pin.checked;
+        previewPins();
+      };
       label.append(t('Pin'));
     };
     if (inherited.length) element(root, 'div', 'st-hint', t('Shared'));
@@ -88,9 +97,14 @@ export class Designer extends Widget {
       if (!fields.length && tags.includes(title)) tags.splice(tags.indexOf(title), 1);
       const wiki = $tw.wiki;
       if (fields.length || original) {
-        wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(), original ?? {}, {
-          title, 'st-owner': tag, tags: original?.fields.tags ?? [marker], schema: serialize(fields),
-        }, wiki.getModificationFields()));
+        wiki.addTiddler(
+          new $tw.Tiddler(wiki.getCreationFields(), original ?? {}, {
+            title,
+            'st-owner': tag,
+            tags: original?.fields.tags ?? [marker],
+            schema: serialize(fields),
+          }, wiki.getModificationFields()),
+        );
       }
       const pins = $tw.utils.stringifyList(allFields().filter((field) => field.pinned).map(keyOf));
       wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(), source ?? {}, { title: tag, tags, 'st-pins': pins }, wiki.getModificationFields()));
@@ -116,18 +130,28 @@ export class Designer extends Widget {
           fields.splice(index + offset, 0, field);
           draw();
         };
-        const up = button(tools, '↑', () => { move(-1); });
+        const up = button(tools, '↑', () => {
+          move(-1);
+        });
         up.disabled = index === 0;
         up.title = t('Up');
-        const down = button(tools, '↓', () => { move(1); });
+        const down = button(tools, '↓', () => {
+          move(1);
+        });
         down.disabled = index === fields.length - 1;
         down.title = t('Down');
-        button(tools, '×', () => { fields.splice(index, 1); draw(); }).title = t('Remove');
+        button(tools, '×', () => {
+          fields.splice(index, 1);
+          draw();
+        }).title = t('Remove');
         const values = element(row, 'input', 'st-options');
         values.placeholder = t('Options');
         values.setAttribute('aria-label', t('Options'));
         values.value = field.choices;
-        values.oninput = () => { field.choices = values.value; previewPins(); };
+        values.oninput = () => {
+          field.choices = values.value;
+          previewPins();
+        };
         values.hidden = field.type !== 'select';
         type.onchange = () => {
           field.type = type.value;
@@ -138,7 +162,10 @@ export class Designer extends Widget {
           field.label = name.value;
           name.title = `${t('SavedKey')}: ${keyOf(field)}`;
         };
-        name.oninput = () => { update(); previewPins(); };
+        name.oninput = () => {
+          update();
+          previewPins();
+        };
         update();
       });
       previewPins();

@@ -1,6 +1,6 @@
-import type { IChangedTiddlers } from 'tiddlywiki';
-import type { JSONSchema4 } from 'json-schema';
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
+import type { JSONSchema4 } from 'json-schema';
+import type { IChangedTiddlers } from 'tiddlywiki';
 import { reserved } from './template';
 
 // Unlike $edit-text, constrained inputs must validate *before* changing a field.
@@ -19,8 +19,11 @@ export class ValidatedInput extends Widget {
     input.className = 'st-control';
     const numeric = schema.type === 'number' || schema.type === 'integer';
     const datetime = schema.format === 'datetime-local';
-    input.type = numeric ? 'number' : datetime ? 'datetime-local' : schema.format === 'email' ? 'email' :
-      schema.format === 'uri' || schema.format === 'url' ? 'url' : 'text';
+    input.type = numeric ? 'number' : datetime ? 'datetime-local' : schema.format === 'email'
+      ? 'email'
+      : schema.format === 'uri' || schema.format === 'url'
+      ? 'url'
+      : 'text';
     if (numeric) input.step = schema.type === 'integer' ? '1' : 'any';
     if (schema.minimum !== undefined) input.min = String(schema.minimum);
     if (schema.maximum !== undefined) input.max = String(schema.maximum);
