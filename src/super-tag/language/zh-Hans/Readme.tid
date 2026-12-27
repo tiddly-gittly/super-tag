@@ -1,10 +1,14 @@
 title: $:/plugins/linonetwo/super-tag/language/zh-Hans/Readme
 
-\define lingo-base() $:/plugins/linonetwo/super-tag/language/
+! <<st-lingo Name>>
 
-! <<lingo Name>>
+<<st-lingo DesignHint>>
 
-<<lingo Description>>
+# 在笔记上添加「书籍」标签并保存。点击标签 → 设计字段。
+# 新建「状态」，选「单选」，输入「想读，在读，已读」，勾选「卡头常显」。再添加「作者」等字段。
+# 保存模板。在卡头直接修改状态，或点击「全部字段」填写其他内容。只有模板是共用的，值写入当前笔记的原生字段。
+
+「条目引用」可搜索其他条目，选中后存入标题。常显字段名保存在超级标签的 `st-pins` 列表里，可以单独设置共享字段是否常显。若主题没有原生标签栏，在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
 
 请参阅以下资源，了解如何使用：
 

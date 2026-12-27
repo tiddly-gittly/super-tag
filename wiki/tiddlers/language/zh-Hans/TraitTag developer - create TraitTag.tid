@@ -7,7 +7,7 @@ title: language/zh-Hans/TraitTag developer - create TraitTag
 <$whiteboard tiddler="HowToCreateTraitTagDiagram" readonly="yes" height="750px" />
 
 * 规格（Schema）：[[JSON 规格（JSON Schema）|https://json-schema.org/]]，描述了一个表单将能填写哪些数据。
-** 你可以参考 [[JSON 编辑器文档#JSON Schema 支持|https://github.com/json-editor/json-editor#json-schema-support]]了解表单的高级功能
+** 条目引用写作 `{"type":"string","format":"tiddler"}`。原生模板不实现完整的 JSON Schema 验证语言。
 ** 一个需要遵守的规则是，JSON 规格是 `type: "object"` 的形式，并且只有 1 层，不能嵌套多层。
 ** 所有特征标签提供的所有属性都被合并到一个单一的 JSON 规格中，然后被用来显示超级标签表单
 

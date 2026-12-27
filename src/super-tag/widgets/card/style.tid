@@ -1,0 +1,126 @@
+title: $:/plugins/linonetwo/super-tag/widgets/card/style.css
+tags: $:/tags/Stylesheet
+
+\import [[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline
+
+.st-ui {
+  --st-accent: <<colour primary>>;
+  --st-fg: <<colour foreground>>;
+  --st-bg: <<colour tiddler-background>>;
+  --st-line: color-mix(in srgb, var(--st-fg) 14%, transparent);
+  --st-muted: color-mix(in srgb, var(--st-fg) 68%, var(--st-bg));
+  --st-tint: color-mix(in srgb, var(--st-accent) 10%, var(--st-bg));
+  color: var(--st-fg);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: start;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+.st-ui [hidden] { display: none !important; }
+.st-ui button, .st-ui input, .st-ui select, .st-ui textarea {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  accent-color: var(--st-accent);
+}
+.st-ui select option { color: var(--st-fg); background: var(--st-bg); }
+.st-ui button { cursor: pointer; white-space: normal; }
+.st-ui button:disabled { opacity: .25; cursor: default; }
+.st-ui button:hover:not(:disabled), .st-card .st-control:hover { background: var(--st-tint); }
+.st-ui :is(input,select):focus { outline: 2px solid var(--st-accent); }
+.st-ui input::placeholder { color: var(--st-muted); }
+.st-group-name, .st-tools, .st-actions, .st-pin, .st-inherited {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-actions { flex-wrap: wrap; }
+.st-summary, .st-card .st-collapse { font-size: 13px; }
+.st-card .st-chip, .st-card .st-all, .st-card .st-collapse {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  vertical-align: middle;
+  margin: 2px 5px 2px 0;
+  max-width: 100%;
+}
+.st-ui .st-chip, .st-example {
+  padding: 1px 7px;
+  border: 1px solid var(--st-line);
+  border-radius: 7px;
+}
+.st-chip > :is(span,a) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(13em, 36vw); }
+.st-label, .st-placeholder, .st-ui .st-all, .st-ui .st-collapse, .st-hint { color: var(--st-muted); }
+.st-ui .st-select { color: var(--st-accent); font-weight: 600; }
+.st-chip:has(.st-select) { background: var(--st-tint); border-color: transparent; }
+.st-quick { position: relative; }
+.st-quick::after { content: "▾"; color: var(--st-accent); }
+.st-quick:focus-within { outline: 2px solid var(--st-accent); }
+.st-card .st-quick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.st-preview, .st-example { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.st-preview { margin-bottom: 16px; padding: 12px; background: var(--st-tint); font-size: 13px; border-radius: 8px; }
+.st-example { background: var(--st-bg); }
+.st-ui .st-all { padding: 1px 4px; }
+.st-panel { display: block; margin-top: 8px; padding: 6px 0 10px; border-block: 1px solid var(--st-line); }
+.st-group { display: block; }
+.st-group-name, .st-inherited { justify-content: space-between; font-size: 13px; }
+.st-group-name { color: var(--st-accent); margin: 2px 0; }
+.st-group-name button { font-size: 12px; }
+.st-group + .st-group { margin-top: 8px; border-top: 1px solid var(--st-line); }
+.st-property { display: grid; grid-template-columns: minmax(70px, 25%) minmax(0, 1fr); align-items: center; gap: 6px; min-height: 36px; }
+.st-ui .st-control { width: 100%; }
+.st-check { display: flex; }
+.st-card .tc-checkbox { margin: 0; }
+.st-card .tc-checkbox input { margin: 0 6px 0 0; vertical-align: middle; }
+.st-reference { min-width: 0; }
+.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-target { display: inline-flex; align-items: center; gap: .5em; padding-inline: 8px; }
+.st-results { display: grid; background: var(--st-tint); border-radius: 6px; padding: 4px; }
+.st-results button { text-align: start; overflow-wrap: anywhere; }
+.st-results button:hover { text-decoration: underline; }
+.st-designer { container-type: inline-size; }
+.st-design-modal .tc-modal-footer { display: none; }
+.st-design-modal .tc-modal { left: 0; right: 0; width: min(620px, 94vw); margin-inline: auto; }
+.st-design-modal .tc-modal-body { max-height: calc(100dvh - 8em); scroll-padding-bottom: 76px; }
+.st-designer .st-hint { font-size: 13px; margin: 6px 0 12px; }
+.st-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(92px, .7fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--st-line);
+}
+.st-designer :is(input:not([type=checkbox]),select) { border-color: var(--st-line); padding: 7px 10px; }
+.st-row .st-options { grid-column: 1 / -1; }
+.st-tools { gap: 0; justify-self: end; }
+.st-tools button { font-size: 17px; }
+.st-pin { font-size: 13px; }
+.st-designer .st-add { color: var(--st-accent); padding-inline: 0; margin: 6px 0; }
+.st-actions {
+  position: sticky;
+  bottom: -15px;
+  justify-content: end;
+  background: <<colour modal-background>>;
+  padding-block: 12px;
+  margin-bottom: -12px;
+  border-top: 1px solid var(--st-line);
+}
+.st-actions button { padding: 6px 16px; }
+.st-ui .st-save, .st-ui .st-save:hover:not(:disabled) { color: var(--st-bg); background: var(--st-accent); }
+.st-error { color: <<colour alert-highlight>>; margin-bottom: 10px; }
+@container (max-width: 460px) {
+  .st-row { grid-template-columns: minmax(0, 1fr) minmax(100px, .85fr); }
+}
+@media (pointer: coarse) {
+  .st-ui button, .st-ui .st-quick, .st-ui .st-property, .st-ui input:not([type=checkbox]), .st-ui select { min-height: 44px; }
+  .st-tools button { min-width: 40px; }
+}

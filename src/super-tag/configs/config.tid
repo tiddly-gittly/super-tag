@@ -1,11 +1,7 @@
 title: $:/plugins/linonetwo/super-tag/config
 tags: $:/tags/ControlPanel/SettingsTab
-caption: <<lingo "Name" "$:/plugins/linonetwo/super-tag/language/">>
+caption: <<st-lingo Name>>
 
-\define lingo-base() $:/plugins/linonetwo/super-tag/language/
+<<st-lingo DesignHint>>
 
-<<lingo ConfigDescription>>
-
----
-
-!! <<lingo PluginConfigs>>
+<$checkbox tiddler="$:/config/SuperTag/BelowTags" checked="yes" unchecked="no"><<st-lingo BelowTags>></$checkbox>

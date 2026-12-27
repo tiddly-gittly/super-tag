@@ -2,5 +2,37 @@ title: $:/plugins/linonetwo/super-tag/language/zh-Hans/
 
 Name: 超级标签
 Description: 只需在条目上添加一个超级标签，就能自动生成输入表单。通过合成现有的特性标签来创建超级标签。
-PluginConfigs: 插件设置
-ConfigDescription: 通过这些设置，您可以自定义「超级标签」插件的行为。
+BelowTags: 将摘要放在标签下一行（自定义主题没有原生标签栏时使用）
+Design: 设计字段
+DesignHint: 点击笔记上的普通标签，在菜单中选择「设计字段」。保存后，所有带此标签的笔记都可以填写这些字段。
+Fields: 全部字段
+Collapse: 收起
+Empty: 未填写
+Add: 添加字段
+Label: 字段名称
+Type: 类型
+Pin: 卡头常显
+Up: 上移
+Down: 下移
+Remove: 移除
+Options: 选项，用逗号分隔
+SavedKey: 存储字段
+Affected: 使用此标签的笔记数：
+Hint: 改名或移除字段不会删除笔记中已有的值。建议常显 1–3 项。
+Shared: 共享字段 · 仅设置此标签的常显项
+tiddler: 条目引用
+Search: 搜索条目…
+Clear: 清除引用
+NoMatches: 未找到条目
+ReadOnly: 只读
+Conflict: 模板已被其他地方修改或被多个标签共用。请检查原始模板后再试。
+Invalid: 请填写不同的字段名，避开保留字段和已有模板的字段名。
+InvalidOptions: 单选需要至少两个不重复的选项。
+Save: 保存模板
+Cancel: 取消
+text: 文本
+number: 数字
+date: 日期
+select: 单选
+boolean: 复选框
+Preview: 卡头预览

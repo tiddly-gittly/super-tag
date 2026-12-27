@@ -21,7 +21,8 @@ export function getFullSchemaFromFilter(filter: string, currentTiddlerTitle: str
     .filterTiddlers(filter, parentWidget)
     .map((schema) => {
       try {
-        return JSON.parse(schema) as JSONSchema4;
+        const parsed = JSON.parse(schema) as JSONSchema4 | null;
+        return parsed?.properties ? parsed : undefined;
       } catch {
         return undefined;
       }

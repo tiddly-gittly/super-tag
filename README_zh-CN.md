@@ -2,18 +2,25 @@
 
 # TiddlyWiki5的SuperTag插件
 
-通过简单地添加SuperTag，在tiddler上自动生成输入表单。通过合成现有的TraitTag来创建一个SuperTag。
+给笔记添加普通标签（如「书籍」）并保存。点击标签 → **设计字段** → 添加「状态」（单选）、「作者」（条目引用）等，勾选「卡头常显」后保存。无需编写 JSON。摘要与标签在同一行；点击「全部字段」展开分组表单，收起后只保留常显项。
+
+![标签行内的常显字段](docs/card.png)
+
+[展开属性和引用搜索](docs/editor.png) · [字段生成器](docs/builder.png)
 
 请看以下资源来学习如何使用：
 
 * talk论坛帖子 [SuperTag插件，在视图模板上自动生成一个字段编辑器](https://talk.tiddlywiki.org/t/supertag-plugin-auto-generate-a-field-editor-on-view-template/6245)
 * 演示网站 [SuperTag插件的演示网站](https://tiddly-gittly.github.io/super-tag/)
 
-## 鸣谢
+## 数据与兼容性
 
-使用[json-editor/json-editor](https://github.com/json-editor/json-editor)进行表单渲染。AFAIK [joshuafontany/TW5-jsoneditor](https://github.com/joshuafontany/TW5-jsoneditor) 也在使用它。
+- 建议 TiddlyWiki 5.3.8 及以上版本。若主题替换了原生标签栏，可在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
+- 超级标签条目的 `st-pins` 是原生字段名列表（如 `status author`）。空列表表示全部取消常显；没有该字段的旧模板默认显示前两个已有值的字段。勾选共享字段只影响当前标签。
+- 生成器维护一个专属 TraitTag。改名保留字段键，移除不清除笔记中的值。笔记直接保存原生字段。`{"type":"string","format":"tiddler"}` 存储单个条目标题，不自动追踪重命名。
+- `<$supertag-form/>` 和 `<$json-editor-form filter="…"/>` 仍可使用。WikiText 模板支持平铺的文本、单选、数字、布尔、日期、颜色和引用等字段，不是完整 JSON Schema 验证器。嵌套结构和受保护字段只读。多标签同名字段沿用后者优先。
 
-(不使用[eclipsesource/jsonforms](https://github.com/eclipsesource/jsonforms)，因为我们需要vanilly js渲染器，没有ReactJS）。
+安装依赖后，用 `pnpm run build` 和 `pnpm run test:card` 在干净的 Wiki 中测试发布包（需要 Playwright Chromium）。
 
 ## 开发期间
 

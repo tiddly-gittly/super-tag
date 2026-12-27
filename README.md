@@ -2,18 +2,25 @@
 
 # SuperTag plugin for TiddlyWiki5
 
-Auto generate input form on a tiddler by simply adding a SuperTag to it. Create a SuperTag by compositing existing TraitTags.
+Add a tag such as **Book** to a note and save. Click the tag → **Design fields**, add Status (single select) and Author (tiddler reference), pin the fields you need, and save. No JSON is required. Choose **All fields** to expand the grouped editor in place.
+
+![Pinned properties in the tag row](docs/card.png)
+
+[Expanded editor](docs/editor.png) · [Field designer](docs/builder.png)
 
 See following resources to learn how to use:
 
 * talk forum post [SuperTag plugin, auto-generate a field editor on view template](https://talk.tiddlywiki.org/t/supertag-plugin-auto-generate-a-field-editor-on-view-template/6245)
 * Demo site [SuperTag plugin's demo site](https://tiddly-gittly.github.io/super-tag/)
 
-## Acknowledgement
+## Storage and compatibility
 
-Use [json-editor/json-editor](https://github.com/json-editor/json-editor) for form rendering. AFAIK [joshuafontany/TW5-jsoneditor](https://github.com/joshuafontany/TW5-jsoneditor) is using it too.
+- Use TiddlyWiki 5.3.8 or later. The summary shares the native tag row. For custom themes without that hook, enable **Place the summary below tags** in Control Panel → Settings → SuperTag.
+- `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides all pins. Unconfigured legacy templates show the first two populated fields. Pinning a shared field does not change its TraitTag.
+- The designer owns a dedicated TraitTag. Renaming a label preserves its key. Removing a definition never deletes stored values. A `{"type":"string","format":"tiddler"}` reference stores a single title, not a rename-tracking ID.
+- `<$supertag-form/>` and `<$json-editor-form filter="…"/>` now use the same WikiText template. This supports flat fields including text, enums, numbers, booleans, dates, colors and references, not full JSON Schema validation. Nested structures and protected fields are read-only. Later definitions still win on duplicate keys.
 
-(Not using [eclipsesource/jsonforms](https://github.com/eclipsesource/jsonforms) because we need vanilly js renderer, without ReactJS).
+Run `pnpm run build` followed by `pnpm run test:card` to exercise the built plugin in a clean wiki with Playwright Chromium.
 
 ## During development
 
