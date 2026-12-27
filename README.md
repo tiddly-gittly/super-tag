@@ -8,7 +8,7 @@ Choose **All fields** to expand the grouped editor in place. Its **Design fields
 
 ![Pinned properties in the tag row](docs/card.png)
 
-[Expanded editor](docs/editor.png) · [Field designer](docs/builder.png)
+[Dark palette](docs/card-dark.png) · [Expanded editor](docs/editor.png) · [Field designer](docs/builder.png)
 
 See following resources to learn how to use:
 
@@ -19,11 +19,21 @@ See following resources to learn how to use:
 
 - Use TiddlyWiki 5.3.8 or later. The summary shares the native tag row. For custom themes without that hook, enable **Place the summary below tags** in Control Panel → Settings → SuperTag.
 - `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides all pins. Unconfigured legacy templates show the first two populated fields. Pinning a shared field does not change its TraitTag.
-- The designer stores definitions in `st-schema` on the tag tiddler. Saving the tag migrates private templates created by the previous designer, detaching the `$:/TraitTag/SuperTag/…` tag but retaining its source tiddler. Shared or hand-authored TraitTags are not automatically migrated.
+- The designer writes only `st-schema` and `st-pins` on the tag tiddler. It does not modify ordinary tags or shared TraitTags.
 - Renaming a label preserves its key. Removing a definition never deletes stored values. A `{"type":"string","format":"tiddler"}` reference stores a single title, not a rename-tracking ID.
 - `<$supertag-form/>` and `<$json-editor-form filter="…"/>` now use the same WikiText template. This supports flat fields including text, enums, numbers, booleans, dates, colors and references, not full JSON Schema validation. Nested structures and protected fields are read-only. Later definitions still win on duplicate keys.
 
 Run `pnpm run build` followed by `pnpm run test:card` to exercise the built plugin in a clean wiki with Playwright Chromium.
+
+## Theming
+
+The default appearance lives in `@layer supertag`. It uses the active wiki palette and reads Tailwind's `--spacing`, `--radius-md` and `--radius-lg` when available. Tailwind is optional. Themes can target `.st-chip`, `.st-toggle`, `.st-group`, `.st-property`, `.st-result` and `.st-designer` directly.
+
+```css
+.st-chip[data-st-field="status"] { border-radius: 1em; }
+.st-group[data-st-tag="Book"] .st-label { font-weight: 600; }
+.st-property[data-st-kind="select"] .st-control { width: auto; }
+```
 
 ## During development
 

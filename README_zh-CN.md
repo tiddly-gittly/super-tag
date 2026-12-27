@@ -8,7 +8,7 @@
 
 ![标签行内的常显字段](docs/card.png)
 
-[展开属性和引用搜索](docs/editor.png) · [字段生成器](docs/builder.png)
+[深色调色板](docs/card-dark.png) · [展开属性和引用搜索](docs/editor.png) · [字段生成器](docs/builder.png)
 
 请看以下资源来学习如何使用：
 
@@ -19,11 +19,21 @@
 
 - 建议 TiddlyWiki 5.3.8 及以上版本。若主题替换了原生标签栏，可在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
 - 超级标签条目的 `st-pins` 是原生字段名列表（如 `status author`）。空列表表示全部取消常显；没有该字段的旧模板默认显示前两个已有值的字段。勾选共享字段只影响当前标签。
-- 生成器将模板保存在标签条目自己的 `st-schema` 字段。旧版设计器生成的私有模板在下次编辑并保存标签条目时迁入，移除 `$:/TraitTag/SuperTag/…` 标签，原模板条目保留。手工配置或共享的 TraitTag 不会自动迁移。
+- 生成器只写标签条目自己的 `st-schema` 和 `st-pins` 字段，不修改普通标签或共享 TraitTag。
 - 改显示名保留字段键，移除定义不清除笔记中的值。笔记直接保存原生字段。`{"type":"string","format":"tiddler"}` 存储单个条目标题，不自动追踪重命名。
 - `<$supertag-form/>` 和 `<$json-editor-form filter="…"/>` 仍可使用。WikiText 模板支持平铺的文本、单选、数字、布尔、日期、颜色和引用等字段，不是完整 JSON Schema 验证器。嵌套结构和受保护字段只读。多标签同名字段沿用后者优先。
 
 安装依赖后，用 `pnpm run build` 和 `pnpm run test:card` 在干净的 Wiki 中测试发布包（需要 Playwright Chromium）。
+
+## 主题适配
+
+默认外观在 `@layer supertag` 中，颜色来自太微调色板，间距和圆角可读取 Tailwind 的 `--spacing`、`--radius-md` 和 `--radius-lg`。无需安装 Tailwind。主题可直接覆盖 `.st-chip`（常显项）、`.st-toggle`（展开/收起）、`.st-group`（分组）、`.st-property`（字段行）、`.st-result`（引用候选）和 `.st-designer`（设计器）。
+
+```css
+.st-chip[data-st-field="状态"] { border-radius: 1em; }
+.st-group[data-st-tag="书籍"] .st-label { font-weight: 600; }
+.st-property[data-st-kind="select"] .st-control { width: auto; }
+```
 
 ## 开发期间
 

@@ -69,8 +69,7 @@ class Form extends Widget {
           fields.set(key, describe(key, property, title));
           // Match mergeSchema's last-definition-wins rule, including ownership.
           pins.delete(key);
-          if (pinned ? pinned.has(key) : property['x-st-pin'] === true) pins.add(key);
-          if (property['x-st-pin'] !== undefined) configured = true;
+          if (pinned?.has(key)) pins.add(key);
         }
       }
     }

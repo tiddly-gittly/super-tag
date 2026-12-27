@@ -180,23 +180,19 @@ async function main() {
     await page.evaluate(() => $tw.wiki.setText('$:/config/SuperTag/BelowTags', 'text', undefined, 'yes'));
     await page.waitForFunction(() => !document.querySelector('.tc-tags-wrapper .st-chip'));
     assert.equal(await c.locator('.st-chip').count(), 1);
-    // Reproduce the Chinese tag created by the modal designer. Reading and
-    // cancelling must not migrate it. Saving only detaches the owned link.
-    const legacy = '$:/TraitTag/SuperTag/%E4%B9%A6%E7%B1%8D';
+    // Editing a Chinese tag must preserve its ordinary tags and text.
     await page.setViewportSize({ width: 1000, height: 800 });
-    await page.evaluate((title) => {
+    await page.evaluate(() => {
       const wiki = $tw.wiki;
       const schema = JSON.stringify({ type: 'object', properties: {
         状态: { type: 'string', title: '状态', enum: ['在读', '已读'] },
       } });
-      wiki.addTiddler({ title, schema, tags: ['$:/SuperTag/TraitTag'], 'st-owner': '书籍' });
-      wiki.addTiddler({ title: '书籍', tags: ['分类', title], 'st-pins': '状态', text: '原始正文' });
+      wiki.addTiddler({ title: '书籍', tags: ['分类'], 'st-schema': schema, 'st-pins': '状态', text: '原始正文' });
       wiki.addTiddler({ title: '一本书', tags: ['书籍'], 状态: '在读' });
       wiki.addTiddler({ title: '$:/StoryList', list: ['书籍', '一本书'] });
-    }, legacy);
+    });
     const bookTag = page.locator('.tc-tiddler-frame[data-tiddler-title="书籍"]');
     const book = page.locator('.tc-tiddler-frame[data-tiddler-title="一本书"]');
-    const oldSchema = await field('schema', legacy);
     await book.locator('.tc-image-edit-button').click();
     await edit.waitFor();
     assert.equal(await designer.count(), 0);
@@ -205,26 +201,24 @@ async function main() {
     assert.equal(await designer.locator('.st-name').inputValue(), '状态');
     await designer.locator('.st-pin input').uncheck();
     await cancel();
-    assert.deepEqual(await field('tags', '书籍'), ['分类', legacy]);
-    assert.equal(await field('st-schema', '书籍'), undefined);
-    // An owned template may have been explicitly reused by another tag.
-    await page.evaluate((title) => $tw.wiki.addTiddler({ title: '共享书单', tags: [title] }), legacy);
-    await bookTag.locator('.tc-image-edit-button').click();
-    assert.match(await designer.locator('.st-inherited').innerText(), /状态/);
-    await save();
-    assert.deepEqual(await field('tags', '书籍'), ['分类', legacy]);
-    assert.equal(await field('st-schema', '书籍'), undefined);
-    await page.evaluate(() => $tw.wiki.deleteTiddler('共享书单'));
-    await bookTag.locator('.tc-image-edit-button').click();
-    await save();
-    assert.equal(await field('st-schema', '书籍'), oldSchema);
-    assert.equal(await field('schema', legacy), oldSchema);
+    assert.equal(await field('st-pins', '书籍'), '状态');
     assert.deepEqual(await field('tags', '书籍'), ['分类']);
     assert.equal(await field('text', '书籍'), '原始正文');
     assert.equal(await book.locator('.st-quick select').inputValue(), '在读');
-    assert.ok(!(await bookTag.innerText()).includes(legacy));
+    const chip = book.locator('.st-chip[data-st-field="状态"][data-st-kind="select"]');
+    const light = await chip.evaluate((node) => getComputedStyle(node).backgroundColor);
+    await page.evaluate(() => $tw.wiki.setText('$:/palette', 'text', undefined, '$:/palettes/Nord'));
+    await page.waitForFunction((oldColor) => getComputedStyle(document.querySelector('.st-chip')).backgroundColor !== oldColor, light);
+    const theme = await page.addStyleTag({ content: '.st-card { --radius-md: 11px; --spacing: 5px; }' });
+    assert.deepEqual(await chip.evaluate((node) => {
+      const css = getComputedStyle(node);
+      return [css.borderRadius, css.paddingLeft];
+    }), ['11px', '10px']);
+    await theme.evaluate((node) => node.remove());
+    await page.addStyleTag({ content: '.st-chip { background-color: rgb(4, 5, 6); }' });
+    assert.equal(await chip.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(4, 5, 6)');
     await bookTag.locator('.tc-image-edit-button').click();
-    assert.ok(!(await edit.locator('.tc-edit-tags').innerText()).includes(legacy));
+    assert.match(await edit.locator('.tc-edit-tags .tc-tag-label').innerText(), /分类/);
     assert.ok(!(await edit.innerText()).includes('st-schema'));
     // A theme should be able to style the real controls with simple selectors.
     await page.addStyleTag({ content: `

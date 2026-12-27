@@ -28,7 +28,6 @@ ReadOnly: Read only
 Conflict: The template changed elsewhere or is shared with another tag. Check the source template and try again.
 Invalid: Use unique field names. Avoid reserved names and fields from other templates.
 InvalidOptions: Provide at least two distinct options.
-Migrate: Saving will move the old template here and detach its generated tag. The original template tiddler will be kept.
 NotApplied: This change has not been applied. Saving will use the last valid settings.
 text: Text
 number: Number

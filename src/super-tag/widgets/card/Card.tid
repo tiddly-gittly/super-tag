@@ -3,7 +3,7 @@ title: $:/plugins/linonetwo/super-tag/Card
 \whitespace trim
 \define st-clean() <$list filter="[<stNote>!has<key>]" variable="empty"><$action-deletefield $tiddler=<<stNote>> $field=<<key>>/></$list>
 
-\procedure st-select(classes:"st-control")
+\procedure st-select(classes:"st-control st-value")
 <$select tiddler=<<stNote>> field=<<key>> default="" class=<<classes>> tooltip=<<label>> actions=<<st-clean>>>
   <option value=""><<st-lingo Empty>></option>
   <$list filter="[<choices>jsonindexes[]]" variable="index">
@@ -20,7 +20,7 @@ title: $:/plugins/linonetwo/super-tag/Card
   <span class="st-reference">
     <$list filter="[<raw>!match[]]" variable="ref">
       <span class="st-target">
-        <$link to=<<ref>>><$text text=<<ref>>/></$link>
+        <$link to=<<ref>> class="st-value"><$text text=<<ref>>/></$link>
         <$button class="tc-btn-invisible st-clear" tooltip=<<clearLabel>> aria-label=<<clearLabel>>>
           <$action-deletefield $tiddler=<<stNote>> $field=<<key>>/>×
         </$button>
@@ -32,7 +32,7 @@ title: $:/plugins/linonetwo/super-tag/Card
     <$list filter="[<searchState>get[text]trim[]!match[]]" variable="query">
       <span class="st-results">
         <$list filter="[all[tiddlers]!is[system]!is[draft]search:title:literal<query>limit[8]]" variable="candidate" emptyMessage="<<st-lingo NoMatches>>">
-          <$button class="tc-btn-invisible">
+          <$button class="tc-btn-invisible tc-tiddlylink st-result">
             <$action-setfield $tiddler=<<stNote>> $field=<<key>> $value=<<candidate>>/>
             <$action-deletetiddler $tiddler=<<searchState>>/>
             <$text text=<<candidate>>/>
@@ -46,7 +46,7 @@ title: $:/plugins/linonetwo/super-tag/Card
 
 \procedure st-control()
 <%if [<kind>match[boolean]] %>
-  <$checkbox tiddler=<<stNote>> field=<<key>> checked="true" unchecked="false"><$text text=<<label>>/></$checkbox>
+  <$checkbox class="st-control st-value" tiddler=<<stNote>> field=<<key>> checked="true" unchecked="false"><$text text=<<label>>/></$checkbox>
 <%elseif [<kind>match[tiddler]] %>
   <<st-reference>>
 <%elseif [<kind>match[readonly]] %>
@@ -61,19 +61,21 @@ title: $:/plugins/linonetwo/super-tag/Card
 \end
 
 \procedure st-chip()
+<span class="st-chip" data-st-field=<<key>> data-st-kind=<<kind>>>
 <%if [<kind>match[select]] %>
-  <label class="st-chip st-quick"><span class="st-label"><$text text=<<label>>/></span>
+  <label class="st-quick"><span class="st-label"><$text text=<<label>>/></span>
     <<st-select>>
   </label>
 <%elseif [<kind>match[boolean]] %>
-  <span class="st-chip"><<st-control>></span>
+  <<st-control>>
 <%elseif [<kind>match[tiddler]] :filter[<raw>!match[]] %>
-  <span class="st-chip"><span class="st-label"><$text text=<<label>>/></span><$link to=<<raw>>><$text text=<<raw>>/></$link></span>
+  <span class="st-label"><$text text=<<label>>/></span><$link to=<<raw>> class="st-value"><$text text=<<raw>>/></$link>
 <%else%>
-  <$button class="st-chip" set=<<panelState>> setTo="open">
-    <span class="st-label"><$text text=<<label>>/></span><span><$text text={{{ [<raw>else<emptyLabel>] }}}/></span>
+  <$button class="tc-btn-invisible st-open" set=<<panelState>> setTo="open">
+    <span class="st-label"><$text text=<<label>>/></span><span class="st-value"><$text text={{{ [<raw>else<emptyLabel>] }}}/></span>
   </$button>
 <%endif%>
+</span>
 \end
 
 \procedure st-field(mode)
@@ -81,11 +83,11 @@ title: $:/plugins/linonetwo/super-tag/Card
   <%if [<mode>match[chip]] %>
     <<st-chip>>
   <%elseif [<kind>match[boolean]] %>
-    <span class="st-property st-check"><<st-control>></span>
+    <span class="st-property st-check" data-st-field=<<key>> data-st-kind=<<kind>>><<st-control>></span>
   <%elseif [<kind>match[tiddler]] %>
-    <span class="st-property"><span class="st-label"><$text text=<<label>>/></span><<st-control>></span>
+    <span class="st-property" data-st-field=<<key>> data-st-kind=<<kind>>><span class="st-label"><$text text=<<label>>/></span><<st-control>></span>
   <%else%>
-    <label class="st-property"><span class="st-label" title={{{ [<item>jsonget[description]] }}}><$text text=<<label>>/></span><<st-control>></label>
+    <label class="st-property" data-st-field=<<key>> data-st-kind=<<kind>>><span class="st-label" title={{{ [<item>jsonget[description]] }}}><$text text=<<label>>/></span><<st-control>></label>
   <%endif%>
 </$let>
 \end
@@ -94,11 +96,11 @@ title: $:/plugins/linonetwo/super-tag/Card
 <span class="st-panel">
   <$list filter="[<stGroups>jsonindexes[]]" variable="group">
     <$let tagName={{{ [<stGroups>jsonget<group>,[tag]] }}}>
-      <span class="st-group">
+      <span class="st-group" data-st-tag=<<tagName>>>
         <$list filter="[<tagName>!match[]]" variable="name">
-          <span class="st-group-name"><span><$text text=<<name>>/></span>
-            <$list filter="[<name>!is[system]]" variable="editable">
-              <$button message="tm-edit-tiddler" param=<<name>>>
+          <span class="st-group-name"><span class="st-group-title"><$text text=<<name>>/></span>
+            <$list filter="[<stCompact>match[yes]] :filter[<name>!is[system]]" variable="editable">
+              <$button class="tc-btn-invisible tc-tiddlylink st-design" message="tm-edit-tiddler" param=<<name>>>
                 <<st-lingo Design>>
               </$button>
             </$list>
@@ -120,10 +122,10 @@ title: $:/plugins/linonetwo/super-tag/Card
         <%else%>
           <$list filter="[<stPins>jsonget[]]" variable="key"><<st-field chip>></$list>
         <%endif%>
-        <$button class="st-all" set=<<panelState>> setTo="open" aria-expanded="false"><<st-lingo Fields>> · <$text text={{{ [<stFields>jsonindexes[]count[]] }}}/> ▾</$button>
+        <$button class="tc-btn-invisible st-toggle st-all" set=<<panelState>> setTo="open" aria-expanded="false"><<st-lingo Fields>><span class="st-count"><$text text={{{ [<stFields>jsonindexes[]count[]] }}}/></span><span class="tc-icon-wrapper st-chevron">{{$:/core/images/chevron-down}}</span></$button>
       </$reveal>
-      <$reveal type="match" stateTitle=<<panelState>> text="open" tag="span">
-        <$button class="st-collapse" set=<<panelState>> setTo="" aria-expanded="true"><<st-lingo Collapse>> ▴</$button>
+      <$reveal type="match" stateTitle=<<panelState>> text="open" tag="span" class="st-expanded">
+        <$button class="tc-btn-invisible st-toggle st-collapse" set=<<panelState>> setTo="" aria-expanded="true"><<st-lingo Collapse>><span class="tc-icon-wrapper st-chevron">{{$:/core/images/chevron-up}}</span></$button>
         <<st-panel>>
       </$reveal>
     <%else%>

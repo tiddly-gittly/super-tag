@@ -1,0 +1,47 @@
+title: $:/plugins/linonetwo/super-tag/widgets/card/appearance
+tags: $:/tags/Stylesheet
+
+\import [[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline
+
+/* Unlayered theme rules take precedence, even when loaded first. */
+@layer supertag {
+  .st-ui, .st-template {
+    --st-space: var(--spacing, .25rem);
+    --st-radius: var(--radius-md, .375rem);
+    --st-accent: <<colour primary>>;
+    --st-muted: color-mix(in srgb, <<colour foreground>> 72%, <<colour tiddler-background>>);
+    --st-line: color-mix(in srgb, <<colour foreground>> 14%, transparent);
+    --st-tint: color-mix(in srgb, var(--st-accent) 10%, transparent);
+  }
+  .st-chip, .st-toggle, .st-group-name, .st-preview, .st-hint { font-size: .9em; }
+  .st-label, .st-hint { color: var(--st-muted); }
+  .st-chip, .st-example, .st-count {
+    padding: calc(.5 * var(--st-space)) calc(2 * var(--st-space));
+    border-radius: var(--st-radius);
+    background-color: color-mix(in srgb, <<colour foreground>> 5%, transparent);
+  }
+  .st-chip[data-st-kind="select"], .st-preview:not(:empty), .st-results, .st-count { background-color: var(--st-tint); }
+  .st-quick .st-value {
+    font: inherit;
+    color: inherit;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+  }
+  .st-count { padding-block: 0; border-radius: 1em; }
+  .st-chevron { font-size: .8em; }
+  .st-expanded .st-panel, .st-group + .st-group, .st-row + .st-row {
+    border-block-start: 1px solid var(--st-line);
+    padding-block-start: calc(2 * var(--st-space));
+  }
+  .st-group-title, .st-legend { font-weight: var(--font-weight-semibold, 600); }
+  .st-template { border: 1px solid var(--st-line); border-radius: var(--radius-lg, .5rem); }
+  .st-legend { padding-inline: var(--st-space); }
+  .st-preview:not(:empty), .st-results { padding: calc(2 * var(--st-space)); }
+  .st-ui .tc-edit-texteditor, .st-results, .st-preview, .st-tools > button { border-radius: var(--st-radius); }
+  .st-example { background-color: <<colour tiddler-background>>; }
+  .st-hint { margin-block-start: var(--st-space); }
+  .st-error { color: <<colour alert-highlight>>; }
+  .st-toggle:hover, .st-open:hover { text-decoration: underline; }
+}

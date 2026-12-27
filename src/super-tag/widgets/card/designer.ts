@@ -1,5 +1,5 @@
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
-import { type Field, keyOf, legacyTemplate, readTemplate, serialize, sharedProperties, types, validate } from './template';
+import { type Field, keyOf, readTemplate, serialize, sharedProperties, types, validate } from './template';
 import { button, element, option, translator } from './ui';
 
 export class Designer extends Widget {
@@ -16,10 +16,9 @@ export class Designer extends Widget {
     parent.insertBefore(root, nextSibling);
     this.domNodes.push(root);
 
-    const legacy = legacyTemplate(source);
-    const raw = legacy?.schema ?? source.getFieldString('st-schema');
+    const raw = source.getFieldString('st-schema');
     const loaded = raw ? readTemplate(raw) : [];
-    const shared = sharedProperties(title, legacy?.title);
+    const shared = sharedProperties(title);
     if (!loaded || !shared) {
       element(root, 'div', 'st-error', t('Conflict'));
       return;
@@ -30,14 +29,13 @@ export class Designer extends Widget {
       label: property.title || key,
       type: 'text',
       choices: '',
-      pinned: property['x-st-pin'] === true,
+      pinned: false,
     }));
     const allFields = () => [...inherited, ...fields];
     if (source.hasField('st-pins')) {
       const pinned = source.getFieldList('st-pins');
       for (const field of allFields()) field.pinned = pinned.includes(keyOf(field));
     }
-    if (legacy) element(root, 'div', 'st-hint', t('Migrate'));
     const error = element(root, 'div', 'st-error');
     error.setAttribute('role', 'alert');
     const preview = element(root, 'div', 'st-preview');
@@ -46,8 +44,9 @@ export class Designer extends Widget {
       if (!allFields().length) return;
       element(preview, 'span', 'st-label', t('Preview'));
       for (const field of allFields().filter((f) => f.pinned)) {
-        const chip = element(preview, 'span', 'st-example', field.label || t('Label'));
-        if (field.type === 'select') element(chip, 'span', 'st-select', field.choices.split(/[,，]/)[0]?.trim());
+        const chip = element(preview, 'span', 'st-example');
+        element(chip, 'span', 'st-label', field.label || t('Label'));
+        if (field.type === 'select') element(chip, 'span', 'st-value', field.choices.split(/[,，]/)[0]?.trim());
       }
       element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
@@ -56,7 +55,7 @@ export class Designer extends Widget {
     const updateDraft = () => {
       previewPins();
       const current = $tw.wiki.getTiddler(title);
-      const existing = sharedProperties(title, legacy?.title);
+      const existing = sharedProperties(title);
       if (!current || current.getFieldString('draft.of') !== tag || !existing) {
         error.textContent = t('Conflict');
         return;
@@ -66,7 +65,6 @@ export class Designer extends Widget {
       if (invalid) return;
       const pins = allFields().filter((field) => field.pinned).map(keyOf);
       const draft = new $tw.Tiddler(current, {
-        ...(legacy ? { tags: current.fields.tags?.filter((name) => name !== legacy.title) } : {}),
         'st-schema': fields.length ? serialize(fields) : undefined,
         'st-pins': allFields().length ? $tw.utils.stringifyList(pins) : undefined,
       }, $tw.wiki.getModificationFields());
@@ -97,7 +95,7 @@ export class Designer extends Widget {
       draw();
       rows.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
     };
-    button(root, `＋ ${t('Add')}`, add, 'st-add');
+    button(root, `＋ ${t('Add')}`, add, 'tc-btn-invisible tc-tiddlylink st-add');
     element(root, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
 
     function draw() {
@@ -122,13 +120,13 @@ export class Designer extends Widget {
         };
         const up = button(tools, '↑', () => {
           move(-1);
-        });
+        }, 'tc-btn-invisible st-up');
         up.disabled = index === 0;
         up.title = t('Up');
         up.setAttribute('aria-label', up.title);
         const down = button(tools, '↓', () => {
           move(1);
-        });
+        }, 'tc-btn-invisible st-down');
         down.disabled = index === fields.length - 1;
         down.title = t('Down');
         down.setAttribute('aria-label', down.title);
@@ -136,7 +134,7 @@ export class Designer extends Widget {
           fields.splice(index, 1);
           draw();
           updateDraft();
-        });
+        }, 'tc-btn-invisible st-remove');
         remove.title = t('Remove');
         remove.setAttribute('aria-label', remove.title);
         const values = element(row, 'input', 'tc-edit-texteditor st-options');

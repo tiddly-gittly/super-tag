@@ -4,16 +4,21 @@ type: text/css
 
 /* Layout only. The active theme owns the appearance of every control. */
 .st-ui { overflow-wrap: anywhere; }
-.st-chip, .st-target, .st-pin, .st-tools, .st-example {
+.st-chip, .st-quick, .st-open, .st-toggle, .st-target, .st-pin, .st-tools, .st-example {
   display: inline-flex;
   align-items: center;
   gap: .35em;
   max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   vertical-align: middle;
 }
-.st-chip { margin-inline-end: .5em; }
-.st-chip > :is(span,a) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(13em, 36vw); }
-.st-panel, .st-group, .st-results { display: grid; gap: .5em; }
+.st-chip { margin-block: .125em; margin-inline-end: .5em; }
+.st-chip :is(.st-label, span.st-value, a.st-value) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(13em, 36vw); }
+.st-quick .st-control { max-width: min(15em, 50vw); }
+.st-panel, .st-group, .st-results { display: grid; gap: .3em; }
+.st-results { justify-items: start; }
+.st-result { text-align: start; }
 .st-panel, .st-template { margin-block: .75em; }
 .st-group-name, .st-inherited, .st-preview {
   display: flex;
@@ -36,6 +41,7 @@ type: text/css
 }
 .st-options { grid-column: 1 / -1; }
 .st-tools { justify-self: end; }
+.st-tools > :where(.st-up,.st-down,.st-remove) { min-width: 1.85em; min-height: 1.85em; }
 @container (max-width: 30em) {
   .st-row { grid-template-columns: minmax(0, 1fr) minmax(6em, 1fr); }
   .st-tools { flex-wrap: wrap; }

@@ -6,8 +6,8 @@ list-after: $:/core/ui/EditTemplate/tags
 <$let tagTitle={{!!draft.of}}>
   <%if [<tagTitle>!is[system]!match[]] %>
     <%if [<tagTitle>tagging[]limit[1]] [all[current]has[st-schema]] [all[current]tags[]tag[$:/SuperTag/TraitTag]] %>
-      <fieldset class="st-template">
-        <legend><<st-lingo Design>> · <$text text={{!!draft.title}}/></legend>
+      <fieldset class="st-template" data-st-tag={{!!draft.title}}>
+        <legend class="st-legend"><<st-lingo Design>> · <$text text={{!!draft.title}}/></legend>
         <$supertag-designer/>
       </fieldset>
     <%endif%>
