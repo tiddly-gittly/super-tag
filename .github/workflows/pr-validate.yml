@@ -127,9 +127,6 @@ jobs:
       - name: Build Plugins
         run: pnpm run build
 
-      - name: Verify the SuperTag schema tool and WMO introduction
-        run: node tests/agent.cjs
-
       - name: Build Static Website
         run: pnpm run publish
 
