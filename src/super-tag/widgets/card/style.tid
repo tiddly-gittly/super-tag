@@ -20,7 +20,7 @@ type: text/css
 .st-results { justify-items: start; }
 .st-result { text-align: start; }
 .st-panel, .st-template { margin-block: .75em; }
-.st-group-name, .st-languages, .st-preview {
+.st-group-name, .st-languages, .st-preview, .st-advanced, .st-reuse {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -29,7 +29,10 @@ type: text/css
 .st-group-name { justify-content: space-between; }
 .st-languages, .st-tabs:not(:empty), .st-translations { margin-block: .5em; }
 .st-languages .st-locale { flex: 0 1 9em; min-width: 0; max-width: 100%; }
-.st-reuse button { display: block; overflow-wrap: anywhere; }
+.st-designer button:not(:disabled), .st-design, .st-result { cursor: pointer; }
+.st-reuse .st-hint { width: 100%; }
+.st-reuse button, .st-auto-name { max-width: 100%; overflow-wrap: anywhere; }
+.st-advanced .st-translation-trait { min-width: 0; flex: 0 1 20em; }
 .st-trait-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .5em; }
 .st-trait-input { flex: 1 1 19em; min-width: 0; }
 .st-name-conflict .st-reuse-match { display: block; }

@@ -1,0 +1,4 @@
+title: $:/plugins/linonetwo/super-tag/docs/TraitTag
+caption: <<st-lingo Trait>>
+
+<$transclude $tiddler={{{ [[$:/language]get[text]get[name]addprefix[$:/plugins/linonetwo/super-tag/language/]addsuffix[/TraitHelp]has[text]else[$:/plugins/linonetwo/super-tag/language/en-GB/TraitHelp]] }}} $mode="block"/>

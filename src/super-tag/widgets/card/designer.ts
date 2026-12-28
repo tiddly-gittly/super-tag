@@ -36,14 +36,14 @@ function loadTraits(source: Tiddler, direct: boolean) {
 }
 
 export class Designer extends Widget {
-  private names = '';
+  private names: string[] = [];
   private updateName?: (draft: Tiddler, changes?: IChangedTiddlers) => void;
 
   public refresh(changes: IChangedTiddlers) {
     const title = this.getVariable('currentTiddler');
     const source = $tw.wiki.getTiddler(title);
     if (!source) return false;
-    if (title in changes && this.names !== JSON.stringify(traitNames(source))) {
+    if (title in changes && JSON.stringify(this.names) !== JSON.stringify(traitNames(source))) {
       this.refreshSelf();
       return true;
     }
@@ -61,7 +61,8 @@ export class Designer extends Widget {
     const direct = !!source.fields.tags?.includes(marker);
     this.updateName = undefined;
     this.children = [];
-    this.names = JSON.stringify(traitNames(source));
+    const previousNames = this.names;
+    this.names = traitNames(source);
     const t = translator();
     const root = parent.ownerDocument.createElement('div');
     root.className = 'st-ui st-designer';
@@ -76,7 +77,9 @@ export class Designer extends Widget {
       error.textContent = `${t('Conflict')} ${String(cause)}`;
       return;
     }
-    let active = traits[0];
+    let active = traits.find(({ change }) => !change.create && !previousNames.includes(change.title)) ?? traits[0];
+    let page: 'fields' | 'reuse' | 'advanced' = 'fields';
+    let language = currentLanguage();
     const allFields = () => traits.flatMap((trait) => trait.fields);
     const preview = element(root, 'div', 'st-preview');
     const previewPins = () => {
@@ -84,7 +87,7 @@ export class Designer extends Widget {
       if (direct || !allFields().length) return;
       element(preview, 'span', 'st-label', t('Preview'));
       for (const { fields, change, schema } of traits) {
-        const lang = translating ? language : currentLanguage();
+        const lang = page === 'advanced' ? language : currentLanguage();
         const defaults = schema['lingo-base'] ? translateSchema(schema, undefined, undefined, lang).properties : undefined;
         for (const field of fields.filter((item) => item.pinned)) {
           const chip = element(preview, 'span', 'st-example');
@@ -100,9 +103,14 @@ export class Designer extends Widget {
       }
       element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
-    const tabs = element(root, 'div', 'tc-tab-buttons st-tabs');
-    const header = element(root, 'div', 'st-trait-header');
-    const panel = element(root, 'div', 'st-trait');
+    const tabSet = element(root, 'div', 'tc-tab-set');
+    const tabs = element(tabSet, 'div', 'tc-tab-buttons st-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', t('Design'));
+    const content = element(tabSet, 'div', 'tc-tab-content');
+    content.setAttribute('role', 'tabpanel');
+    const header = element(content, 'div', 'st-trait-header');
+    const panel = element(content, 'div', 'st-trait');
     const created = traits.find(({ change }) => change.create);
     let previous = source;
     this.updateName = (draft, changes) => {
@@ -124,6 +132,7 @@ export class Designer extends Widget {
       }
       this.setVariable('stCreate', active.change.create ? 'yes' : 'no');
       this.setVariable('stTrait', active.change.title);
+      this.setVariable('stPage', page);
     };
     const updateDraft = (kind: 'schema' | 'pin' | 'translation') => {
       previewPins();
@@ -153,46 +162,66 @@ export class Designer extends Widget {
       return Object.hasOwn(change.translations, id) ? change.translations[id].text : $tw.wiki.getTiddlerText(translationPrefix(change.title, language) + path, '');
     }
 
-    let language = currentLanguage();
-    let translating = false;
     const draw = () => {
-      const advancedOpen = panel.querySelector<HTMLDetailsElement>('.st-advanced')?.open ?? false;
       tabs.replaceChildren();
       panel.replaceChildren();
       this.updateName?.($tw.wiki.getTiddler(title) ?? source);
       this.refreshChildren({});
       const { fields, change } = active;
-      panel.dataset.stTrait = change.title;
-      if (traits.length > 1) {
-        tabs.setAttribute('role', 'tablist');
-        for (const trait of traits) {
-          const tab = button(tabs, trait.change.title.replace(/^\$:\/TraitTag\//, ''), () => {
-            if (error.textContent) return;
-            active = trait;
+      const addTab = (label: string, target: typeof page, trait = active) => {
+        const selected = page === target && trait === active;
+        const tab = button(tabs, label, () => {
+          if (selected || error.textContent) return;
+          if (page === 'fields' && fields.some((field) => !keyOf(field))) {
+            panel.querySelector<HTMLInputElement>('.st-name:placeholder-shown')?.focus();
+            return;
+          }
+          active = trait;
+          page = target;
+          draw();
+          tabs.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
+        }, `st-tab-${target}${selected ? ' tc-tab-selected' : ''}`);
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected) content.setAttribute('aria-label', label);
+        tab.onkeydown = (event) => {
+          const items = Array.from(tabs.querySelectorAll('button'));
+          const index = items.indexOf(tab);
+          const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: items.length - 1 };
+          if (!Object.hasOwn(next, event.key)) return;
+          event.preventDefault();
+          items[(next[event.key as keyof typeof next] + items.length) % items.length].click();
+        };
+      };
+      for (const trait of traits) addTab(trait.change.title.replace(/^\$:\/TraitTag\//, ''), 'fields', trait);
+      if (!direct) addTab(t('Reuse'), 'reuse');
+      addTab(t('Advanced'), 'advanced');
+      previewPins();
+      panel.dataset.stTrait = page === 'reuse' ? '' : change.title;
+      if (page === 'reuse') return;
+      if (page === 'advanced') {
+        const settings = element(panel, 'div', 'st-advanced');
+        element(settings, 'strong', '', t('Translate'));
+        if (traits.length > 1) {
+          const picker = element(settings, 'select', 'tc-edit-texteditor st-translation-trait');
+          picker.setAttribute('aria-label', t('Trait'));
+          for (const trait of traits) option(picker, trait.change.title, trait.change.title);
+          picker.value = change.title;
+          picker.onchange = () => {
+            active = traits[picker.selectedIndex];
             draw();
-          }, trait === active ? 'tc-tab-selected' : '');
-          tab.setAttribute('role', 'tab');
-          tab.setAttribute('aria-selected', String(trait === active));
-        }
+          };
+        } else element(settings, 'span', 'st-label', change.title);
       }
       const others = $tw.wiki.getTiddlersWithTag(change.title).filter((name) => name !== tag && !$tw.wiki.getTiddler(name)?.hasField('draft.of'));
       if (others.length) element(panel, 'div', 'st-shared', `${t('Shared')} ${others.join(' · ')}`);
-      const advanced = element(panel, 'details', 'st-advanced');
-      advanced.open = advancedOpen || translating;
-      element(advanced, 'summary', '', t('Advanced'));
-      const controls = element(translating ? panel : advanced, 'div', 'st-languages');
-      advanced.hidden = translating || !fields.length;
-      button(controls, translating ? t('Definition') : t('Translate'), () => {
-        if (error.textContent) return;
-        if (!translating && fields.some((field) => !keyOf(field))) {
-          panel.querySelector<HTMLInputElement>('.st-name:placeholder-shown')?.focus();
+      if (page === 'advanced') {
+        if (!fields.length) {
+          element(panel, 'div', 'st-hint', t('NoFields'));
           return;
         }
-        translating = !translating;
-        draw();
-      }, 'tc-btn-invisible tc-tiddlylink st-translate');
-      if (translating) {
-        previewPins();
+        const controls = element(panel, 'div', 'st-languages');
         const locale = element(controls, 'input', 'tc-edit-texteditor st-locale');
         locale.setAttribute('aria-label', t('Language'));
         locale.value = language;
@@ -202,7 +231,7 @@ export class Designer extends Widget {
             button(controls, code, () => {
               language = code;
               draw();
-            }, 'tc-btn-invisible tc-tiddlylink st-language');
+            }, 'st-language');
           }
         }
         locale.onchange = () => {
@@ -256,9 +285,8 @@ export class Designer extends Widget {
         fields.push({ type: 'text', label: '', choices: '', pinned: !direct && allFields().length < 2 });
         draw();
         panel.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
-      }, 'tc-btn-invisible tc-tiddlylink st-add');
+      }, 'st-add');
       if (!direct) element(panel, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
-      panel.appendChild(advanced);
       fields.forEach((field, index) => {
         const row = element(rows, 'div', 'st-row');
         const name = element(row, 'input', 'tc-edit-texteditor st-name');
@@ -293,7 +321,7 @@ export class Designer extends Widget {
             if (offset) fields.splice(target, 0, field);
             draw();
             updateDraft('schema');
-          }, `tc-btn-invisible st-${key.toLowerCase()}`);
+          }, `st-${key.toLowerCase()}`);
           control.disabled = target < 0 || target >= fields.length;
           control.title = t(key);
           control.setAttribute('aria-label', control.title);
@@ -323,7 +351,6 @@ export class Designer extends Widget {
           updateDraft('schema');
         };
       });
-      previewPins();
     };
     draw();
     if (!direct) {

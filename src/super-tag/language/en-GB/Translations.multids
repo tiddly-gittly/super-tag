@@ -20,15 +20,17 @@ SavedKey: Storage key
 Affected: Notes with this tag:
 Hint: Renaming or removing a field keeps existing values. We recommend pinning 1–3 fields.
 Shared: Changes to fields and translations also affect:
-Trait: TraitTag:
+Trait: TraitTag
 Reuse: Reuse an existing TraitTag
-TraitName: TraitTag name
+ReuseHint: Choose a field group to add to this SuperTag. Save to apply.
+NoTraits: No other TraitTags are available in this wiki.
+NoFields: This TraitTag has no fields yet. Add fields on its tab before translating them.
+NamePart: &#32;name
 DefaultTraitName: {tag} fields
-AutoName: Use tag name again
+AutoName: Reset to
 NameTaken: Name in use. New fields will be saved separately as:
 KeepNew: Fields already entered will stay in a separate TraitTag.
 Advanced: Advanced settings
-Definition: Back to fields
 Translate: Edit translations
 Language: Language code
 FieldDescription: Description

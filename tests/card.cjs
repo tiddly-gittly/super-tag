@@ -32,6 +32,7 @@ async function main() {
     const b = page.locator('.tc-tiddler-frame[data-tiddler-title="B"]');
     const edit = page.locator('.tc-tiddler-edit-frame');
     const designer = edit.locator('.st-template .st-designer');
+    const help = page.locator('[data-tiddler-title="$:/plugins/linonetwo/super-tag/docs/TraitTag"]');
     const save = async () => {
       await edit.locator('.tc-image-done-button').click();
       await edit.waitFor({ state: 'detached' });
@@ -46,6 +47,14 @@ async function main() {
     await a.locator('.tc-drop-down a').filter({ hasText: 'Reading list' }).click();
     const tag = page.locator('.tc-tiddler-frame[data-tiddler-title="Reading list"]');
     await tag.locator('.tc-tiddler-controls .tc-image-edit-button').click();
+    await designer.locator('.st-trait-help').click();
+    await help.getByRole('heading', { name: 'What is a TraitTag?' }).waitFor();
+    assert.equal(await designer.locator('.st-trait-name').innerText(), 'TraitTag name');
+    await designer.locator('.st-tab-fields').press('ArrowRight');
+    assert.match(await designer.locator('.st-reuse').innerText(), /No other TraitTags/);
+    await designer.locator('.st-tab-reuse').press('ArrowRight');
+    assert.match(await designer.locator('.st-trait').innerText(), /no fields yet/);
+    await designer.locator('.st-tab-advanced').press('Home');
     await designer.locator('.st-add').click();
     await designer.locator('.st-name').fill('title');
     assert.ok(await designer.locator('[role=alert]').innerText());
@@ -244,7 +253,9 @@ async function main() {
     assert.equal(await chip.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(4, 5, 6)');
     await bookTag.locator('.tc-image-edit-button').click();
     assert.match(await edit.locator('.tc-edit-tags').innerText(), /分类/);
-    assert.equal(await designer.getByRole('tab').count(), 0);
+    assert.equal(await designer.getByRole('tab').count(), 3);
+    assert.equal(await designer.locator('details, button.tc-tiddlylink').count(), 0);
+    assert.equal(await designer.locator('.st-tab-reuse').evaluate((el) => getComputedStyle(el).cursor), 'pointer');
     // A theme should be able to style the real controls with simple selectors.
     await page.addStyleTag({ content: `
       .tc-tiddler-frame :is(button,input,select),
@@ -296,13 +307,16 @@ async function main() {
     for (const commit of [false, true]) {
       await books.click();
       await designer.getByRole('tab', { name: '出版' }).waitFor();
-      assert.equal(await designer.getByRole('tab').count(), 2);
+      assert.equal(await designer.getByRole('tab').count(), 4);
       await designer.locator('.st-name').fill('Published');
       await designer.locator('.st-pin input').check();
       await designer.getByRole('tab', { name: '状态组' }).click();
       assert.match(await designer.locator('.st-shared').innerText(), /Films/);
-      await designer.locator('.st-advanced summary').click();
-      await designer.locator('.st-translate').click();
+      await designer.locator('.st-tab-advanced').click();
+      assert.equal(await designer.locator('.st-translation-trait').inputValue(), '状态组');
+      await designer.locator('.st-translation-trait').selectOption('$:/TraitTag/出版');
+      assert.match(await designer.locator('.st-translations strong').innerText(), /Published/);
+      await designer.locator('.st-translation-trait').selectOption('状态组');
       await designer.locator('.st-translation').nth(0).fill('Reading status');
       await designer.locator('.st-translation').nth(1).fill('Reading progress');
       await designer.locator('.st-translation').nth(2).fill('Currently reading');
@@ -310,7 +324,8 @@ async function main() {
       await designer.locator('.st-locale').blur();
       await designer.locator('.st-translation').first().fill('正在读吗');
       assert.match(await designer.locator('.st-preview').innerText(), /正在读吗/);
-      await designer.locator('.st-translate').click();
+      await designer.locator('.st-tab-reuse').click();
+      assert.equal(await designer.locator('.st-translations, .st-row, .st-trait-link').count(), 0);
       await designer.getByRole('tab', { name: '出版' }).click();
       assert.equal(await designer.locator('.st-name').inputValue(), 'Published');
       assert.equal(await field('schema', '$:/TraitTag/出版'), originalPublication);
@@ -341,9 +356,9 @@ async function main() {
     await save();
     assert.equal(JSON.parse(await field('schema', '$:/TraitTag/出版')).properties.year.title, 'Publication year');
     await books.click();
-    await edit.locator('.st-reuse summary').click();
+    await edit.locator('.st-tab-reuse').click();
     await edit.locator('.st-reuse button').filter({ hasText: 'Reading list' }).click();
-    await designer.getByRole('tab', { name: 'Reading list' }).click();
+    await designer.getByRole('tab', { name: 'Reading list', selected: true }).waitFor();
     assert.equal(await designer.locator('.st-name').nth(1).inputValue(), 'Progress');
     await save();
     assert.deepEqual(await field('tags', 'Books'), ['分类', '$:/TraitTag/出版', '状态组', reading]);
@@ -388,13 +403,16 @@ async function main() {
     const translations = () => page.evaluate(() => $tw.wiki.filterTiddlers('[all[tiddlers]prefix[$:/language/SuperTag/]]'));
     const beforePersonal = await translations();
     await startEdit('私人书单');
+    await designer.getByRole('link', { name: '特质标签', exact: true }).click();
+    await help.getByRole('heading', { name: '什么是特质标签？' }).waitFor();
     assert.equal(await traitName.inputValue(), '私人书单字段');
     assert.doesNotMatch(await designer.locator('.st-trait-name').innerText(), /\$:\/TraitTag\//);
     await setField('页数');
-    assert.equal(await designer.locator('.st-translate').isVisible(), false);
+    assert.equal(await designer.locator('.st-translation').count(), 0);
     await rename.fill('藏书架');
     await page.waitForFunction(() => document.querySelector('.st-trait-input').value === '藏书架字段');
     await traitName.fill('个人阅读');
+    assert.match(await designer.locator('button.st-auto-name').innerText(), /重置为.*藏书架字段/);
     await rename.fill('藏书架二');
     assert.equal(await traitName.inputValue(), '个人阅读');
     await traitName.fill('藏书架二');
@@ -414,7 +432,7 @@ async function main() {
     await startEdit('期刊');
     await traitName.fill('藏书架二字段');
     await designer.locator('.st-reuse-match').click();
-    await designer.locator('.st-trait-link a').waitFor();
+    await designer.locator('.st-trait-source').waitFor();
     assert.equal(await designer.locator('.st-name').inputValue(), '页数');
     await save();
     assert.deepEqual(await field('tags', '期刊'), ['藏书架二字段']);
@@ -434,7 +452,7 @@ async function main() {
     assert.deepEqual(Object.keys(JSON.parse(await field('schema', '藏书架二字段')).properties), ['页数']);
     assert.deepEqual(await translations(), beforePersonal);
     await startEdit('期刊');
-    await designer.locator('.st-trait-link a').click();
+    await designer.locator('.st-trait-source').click();
     await page.locator('[data-tiddler-title="藏书架二字段"]').waitFor();
     await cancel();
     await page.evaluate(() => {
@@ -445,9 +463,9 @@ async function main() {
     });
     await startEdit('计划');
     await setField('截止日');
-    await designer.locator('.st-advanced summary').click();
-    await designer.locator('.st-translate').click();
+    await designer.locator('.st-tab-advanced').click();
     await designer.locator('.st-translation').first().fill('Deadline');
+    await designer.locator('.st-tab-fields').click();
     await traitName.fill('时间安排');
     await page.evaluate(() => $tw.wiki.addTiddler({ title: '时间安排', text: 'Added during edit' }));
     assert.match(await designer.locator('.st-name-conflict').innerText(), /时间安排 1/);

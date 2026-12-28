@@ -1,0 +1,17 @@
+title: $:/plugins/linonetwo/super-tag/language/en-GB/TraitHelp
+
+!! What is a TraitTag?
+
+A TraitTag defines a reusable group of fields. For example, ''Reading progress'' can define Status and Page. Add it to both Book and Magazine to give notes with either tag the same fields.
+
+* A ''note'' stores its own values. Setting one book's page to 42 does not affect other books.
+* A ''SuperTag'' combines field groups and chooses what to pin. Book and Magazine can pin different fields.
+* A ''TraitTag'' stores the definitions. Changes to its fields or translations affect every SuperTag that uses it.
+
+!! Create or reuse?
+
+When adding your first field, keep the default name ''Book fields'' or choose a name like ''Reading progress''. Saving creates an ordinary tiddler. After editing the name, use ''Reset to'' to let the default name follow the SuperTag title again until you save.
+
+If the group already exists, choose it on the ''Reuse an existing TraitTag'' tab. You can use your own language without adding translations.
+
+The `$:/SuperTag/TraitTag` marker identifies a TraitTag. Plugins often use system titles such as `$:/TraitTag/Priority` to share a stable identifier across languages. Personal tiddlers need no prefix.

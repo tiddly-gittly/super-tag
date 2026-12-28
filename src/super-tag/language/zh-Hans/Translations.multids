@@ -1,7 +1,7 @@
 title: $:/plugins/linonetwo/super-tag/language/zh-Hans/
 
 Name: 超级标签
-Description: 只需在条目上添加一个超级标签，就能自动生成输入表单。通过合成现有的特性标签来创建超级标签。
+Description: 给笔记添加超级标签即可显示字段表单。多个超级标签可以复用同一组特质标签。
 BelowTags: 将摘要放在标签下一行（自定义主题没有原生标签栏时使用）
 Design: 设计字段
 DesignHint: 打开标签对应的条目，点击编辑，在标签栏下方设计字段。保存条目后，所有带此标签的笔记都可以填写这些字段。
@@ -20,15 +20,17 @@ SavedKey: 存储字段
 Affected: 使用此标签的笔记数：
 Hint: 改名或移除字段不会删除笔记中已有的值。建议常显 1–3 项。
 Shared: 修改字段或翻译也会影响：
-Trait: 特质标签：
+Trait: 特质标签
 Reuse: 复用已有特质标签
-TraitName: 特质标签名称
+ReuseHint: 选择要添加到当前超级标签的字段组。保存后生效。
+NoTraits: 当前 Wiki 中暂无其他可复用的特质标签。
+NoFields: 这个特质标签还没有字段。先在字段页签添加字段，再来编辑翻译。
+NamePart: 名称
 DefaultTraitName: {tag}字段
-AutoName: 恢复跟随标签名称
+AutoName: 重置为
 NameTaken: 名称已占用。添加字段后将另存为：
 KeepNew: 已填写的新字段会保留在独立的特质标签中。
 Advanced: 高级设置
-Definition: 返回字段设计
 Translate: 编辑翻译
 Language: 语言代码
 FieldDescription: 字段说明

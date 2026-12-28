@@ -32,7 +32,7 @@ title: $:/plugins/linonetwo/super-tag/Card
     <$list filter="[<searchState>get[text]trim[]!match[]]" variable="query">
       <span class="st-results">
         <$list filter="[all[tiddlers]!is[system]!is[draft]search:title:literal<query>limit[8]]" variable="candidate" emptyMessage="<<st-lingo NoMatches>>">
-          <$button class="tc-btn-invisible tc-tiddlylink st-result">
+          <$button class="st-result">
             <$action-setfield $tiddler=<<stNote>> $field=<<key>> $value=<<candidate>>/>
             <$action-deletetiddler $tiddler=<<searchState>>/>
             <$text text=<<candidate>>/>
@@ -100,7 +100,7 @@ title: $:/plugins/linonetwo/super-tag/Card
         <$list filter="[<tagName>!match[]]" variable="name">
           <span class="st-group-name"><span class="st-group-title"><$text text=<<name>>/></span>
             <$list filter="[<stCompact>match[yes]] :filter[<name>!is[system]]" variable="editable">
-              <$button class="tc-btn-invisible tc-tiddlylink st-design" message="tm-edit-tiddler" param=<<name>>>
+              <$button class="st-design" message="tm-edit-tiddler" param=<<name>>>
                 <<st-lingo Design>>
               </$button>
             </$list>
