@@ -61,8 +61,12 @@ async function main() {
     assert.equal(await page.locator('.tc-modal').count(), 0);
     assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('Reading list')), false);
     await save();
-    assert.ok(await field('st-schema', 'Reading list'));
-    assert.deepEqual(await field('tags', 'Reading list') ?? [], []);
+    const reading = '$:/TraitTag/Reading list';
+    assert.ok(await field('schema', reading));
+    assert.deepEqual(await field('tags', reading), ['$:/SuperTag/TraitTag']);
+    assert.equal(await field('schema', 'Reading list'), undefined);
+    assert.equal(await field('st-changes', 'Reading list'), undefined);
+    assert.deepEqual(await field('tags', 'Reading list'), [reading]);
     await a.locator('.st-quick select').selectOption('在读');
     assert.equal(await field('st-pins', 'Reading list'), '状态 page link');
     assert.equal(await a.locator('.tc-tags-wrapper .st-chip').count(), 3);
@@ -110,7 +114,7 @@ async function main() {
     assert.ok(await designer.evaluate((node) => node.scrollWidth <= node.clientWidth));
     await designer.locator('.st-name').nth(1).fill('Unsaved');
     await cancel();
-    assert.equal(JSON.parse(await field('st-schema', 'Reading list')).properties.page.title, 'Progress');
+    assert.equal(JSON.parse(await field('schema', reading)).properties.page.title, 'Progress');
     await page.evaluate(() => {
       const wiki = $tw.wiki;
       wiki.setText('labels/en-GB/Progress', 'text', undefined, 'Stage');
@@ -181,15 +185,15 @@ async function main() {
     const sharedBefore = await field('schema', 'Shared');
     await c.locator('.st-all').click();
     await c.locator('.st-group-name button').click();
-    await designer.locator('.st-inherited input').check();
-    await designer.locator('.st-inherited input').uncheck();
+    await designer.locator('.st-pin input').check();
+    await designer.locator('.st-pin input').uncheck();
     await save();
     await c.locator('.st-collapse').click();
     await page.waitForFunction(() => !document.querySelector('[data-tiddler-title="C"] .st-chip'));
     assert.equal(await field('st-pins', 'Task'), '');
     await c.locator('.st-all').click();
     await c.locator('.st-group-name button').click();
-    await designer.locator('.st-inherited input').check();
+    await designer.locator('.st-pin input').check();
     await save();
     await c.locator('.st-collapse').click();
     await c.locator('.st-chip').waitFor();
@@ -207,7 +211,8 @@ async function main() {
       const schema = JSON.stringify({ type: 'object', properties: {
         状态: { type: 'string', title: '状态', enum: ['在读', '已读'] },
       } });
-      wiki.addTiddler({ title: '书籍', tags: ['分类'], 'st-schema': schema, 'st-pins': '状态', text: '原始正文' });
+      wiki.addTiddler({ title: '阅读', tags: ['$:/SuperTag/TraitTag'], schema });
+      wiki.addTiddler({ title: '书籍', tags: ['分类', '阅读'], 'st-pins': '状态', text: '原始正文' });
       wiki.addTiddler({ title: '一本书', tags: ['书籍'], 状态: '在读' });
       wiki.addTiddler({ title: '$:/StoryList', list: ['书籍', '一本书'] });
     });
@@ -222,7 +227,7 @@ async function main() {
     await designer.locator('.st-pin input').uncheck();
     await cancel();
     assert.equal(await field('st-pins', '书籍'), '状态');
-    assert.deepEqual(await field('tags', '书籍'), ['分类']);
+    assert.deepEqual(await field('tags', '书籍'), ['分类', '阅读']);
     assert.equal(await field('text', '书籍'), '原始正文');
     assert.equal(await book.locator('.st-quick select').inputValue(), '在读');
     const chip = book.locator('.st-chip[data-st-field="状态"][data-st-kind="select"]');
@@ -238,8 +243,8 @@ async function main() {
     await page.addStyleTag({ content: '.st-chip { background-color: rgb(4, 5, 6); }' });
     assert.equal(await chip.evaluate((node) => getComputedStyle(node).backgroundColor), 'rgb(4, 5, 6)');
     await bookTag.locator('.tc-image-edit-button').click();
-    assert.match(await edit.locator('.tc-edit-tags .tc-tag-label').innerText(), /分类/);
-    assert.ok(!(await edit.innerText()).includes('st-schema'));
+    assert.match(await edit.locator('.tc-edit-tags').innerText(), /分类/);
+    assert.equal(await designer.getByRole('tab').count(), 0);
     // A theme should be able to style the real controls with simple selectors.
     await page.addStyleTag({ content: `
       .tc-tiddler-frame :is(button,input,select),
@@ -256,18 +261,108 @@ async function main() {
     await edit.locator('.tc-titlebar.tc-edit-texteditor').fill('藏书');
     await designer.locator('.st-name').fill('阅读进度');
     await save();
-    assert.equal(JSON.parse(await field('st-schema', '藏书')).properties.状态.title, '阅读进度');
+    assert.equal(JSON.parse(await field('schema', '阅读')).properties.状态.title, '阅读进度');
     assert.equal(await field('st-pins', '藏书'), '状态');
-    assert.deepEqual(await field('tags', '藏书'), ['分类']);
+    assert.deepEqual(await field('tags', '藏书'), ['分类', '阅读']);
     assert.equal(await field('状态', '一本书'), '在读');
     const renamed = page.locator('.tc-tiddler-frame[data-tiddler-title="藏书"]');
     await renamed.locator('.tc-image-edit-button').click();
     await designer.locator('.st-tools button').last().click();
     await save();
-    assert.equal(await field('st-schema', '藏书'), undefined);
+    assert.equal(await field('schema', '藏书'), undefined);
     assert.equal(await field('st-pins', '藏书'), undefined);
     assert.equal(await field('状态', '一本书'), '在读');
-    assert.deepEqual(await field('tags', '藏书'), ['分类']);
+    assert.deepEqual(await field('tags', '藏书'), ['分类', '阅读']);
+    await page.evaluate(() => {
+      const wiki = $tw.wiki;
+      wiki.addTiddler({ title: '$:/TraitTag/出版', tags: ['$:/SuperTag/TraitTag'], text: 'Trait notes', schema: JSON.stringify({
+        type: 'object', required: ['year'], properties: { year: { type: 'integer', minimum: 0, title: 'Year' } },
+      }) });
+      wiki.addTiddler({ title: '状态组', tags: ['$:/SuperTag/TraitTag'], schema: JSON.stringify({
+        type: 'object', 'lingo-base': 'labels/', properties: {
+          progress: { type: 'string', title: 'Progress', enum: ['open', 'done'], options: { enum_titles: ['New', 'Done'] } },
+        },
+      }) });
+      wiki.addTiddler({ title: 'Books', tags: ['分类', '$:/TraitTag/出版', '状态组'], text: 'Keep this', 'st-pins': 'progress' });
+      wiki.addTiddler({ title: 'Films', tags: ['状态组'], 'st-pins': '' });
+      wiki.addTiddler({ title: 'Novel', tags: ['Books'], progress: 'open' });
+      wiki.addTiddler({ title: '$:/StoryList', list: ['Books', 'Novel', '$:/TraitTag/出版'] });
+    });
+    const books = page.locator('[data-tiddler-title="Books"] .tc-image-edit-button');
+    const novel = page.locator('[data-tiddler-title="Novel"]');
+    const original = await field('schema', '状态组');
+    const originalPublication = await field('schema', '$:/TraitTag/出版');
+    const key = '$:/language/SuperTag/en-GB/状态组/progress/';
+    for (const commit of [false, true]) {
+      await books.click();
+      await designer.getByRole('tab', { name: '出版' }).waitFor();
+      assert.equal(await designer.getByRole('tab').count(), 2);
+      await designer.locator('.st-name').fill('Published');
+      await designer.locator('.st-pin input').check();
+      await designer.getByRole('tab', { name: '状态组' }).click();
+      assert.match(await designer.locator('.st-shared').innerText(), /Films/);
+      await designer.locator('.st-translate').click();
+      await designer.locator('.st-translation').nth(0).fill('Reading status');
+      await designer.locator('.st-translation').nth(1).fill('Reading progress');
+      await designer.locator('.st-translation').nth(2).fill('Currently reading');
+      await designer.locator('.st-locale').fill('zh-Hans');
+      await designer.locator('.st-locale').blur();
+      await designer.locator('.st-translation').first().fill('正在读吗');
+      assert.match(await designer.locator('.st-preview').innerText(), /正在读吗/);
+      await designer.locator('.st-translate').click();
+      await designer.getByRole('tab', { name: '出版' }).click();
+      assert.equal(await designer.locator('.st-name').inputValue(), 'Published');
+      assert.equal(await field('schema', '$:/TraitTag/出版'), originalPublication);
+      if (commit) await save();
+      else {
+        await cancel();
+        assert.equal(await field('schema', '$:/TraitTag/出版'), originalPublication);
+        assert.equal(await page.evaluate((title) => $tw.wiki.tiddlerExists(title), key + 'Title'), false);
+      }
+    }
+    assert.equal(await field('schema', '状态组'), original);
+    assert.equal(await field('text', '$:/TraitTag/出版'), 'Trait notes');
+    const updated = JSON.parse(await field('schema', '$:/TraitTag/出版'));
+    assert.deepEqual(updated.properties.year, { type: 'integer', minimum: 0, title: 'Published' });
+    assert.deepEqual(updated.required, ['year']);
+    assert.equal(await field('text', 'Books'), 'Keep this');
+    assert.equal(await field('st-changes', 'Books'), undefined);
+    assert.equal(await field('st-pins', 'Films'), '');
+    assert.equal(await field('text', key + 'Description'), 'Reading progress');
+    assert.equal(await field('text', key.replace('en-GB', 'zh-Hans') + 'Title'), '正在读吗');
+    assert.equal(await novel.locator('select[title="Reading status"] option:checked').innerText(), 'Currently reading');
+    assert.equal(await field('progress', 'Novel'), 'open');
+    await page.evaluate((title) => $tw.wiki.deleteTiddler(title), key + 'Title');
+    await novel.locator('select[title="Stage"]').waitFor();
+    await page.locator('[data-tiddler-title="$:/TraitTag/出版"] .tc-image-edit-button').click();
+    await designer.locator('.st-name').fill('Publication year');
+    assert.equal(await designer.locator('.st-pin').count(), 0);
+    await save();
+    assert.equal(JSON.parse(await field('schema', '$:/TraitTag/出版')).properties.year.title, 'Publication year');
+    await books.click();
+    await edit.locator('.st-reuse summary').click();
+    await edit.locator('.st-reuse button').filter({ hasText: 'Reading list' }).click();
+    await designer.getByRole('tab', { name: 'Reading list' }).click();
+    assert.equal(await designer.locator('.st-name').nth(1).inputValue(), 'Progress');
+    await save();
+    assert.deepEqual(await field('tags', 'Books'), ['分类', '$:/TraitTag/出版', '状态组', reading]);
+    await page.evaluate(() => {
+      $tw.wiki.addTiddler({ title: '新标签', text: '普通标签' });
+      $tw.wiki.addTiddler({ title: '卡片', tags: ['新标签'] });
+      $tw.wiki.addTiddler({ title: '$:/StoryList', list: ['新标签'] });
+    });
+    const newTag = page.locator('[data-tiddler-title="新标签"] .tc-image-edit-button');
+    await newTag.click();
+    await designer.locator('.st-add').click();
+    await designer.locator('.st-name').fill('作者');
+    await cancel();
+    assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('$:/TraitTag/新标签')), false);
+    await newTag.click();
+    await designer.locator('.st-add').click();
+    await designer.locator('.st-name').fill('作者');
+    await save();
+    assert.deepEqual(await field('tags', '新标签'), ['$:/TraitTag/新标签']);
+    assert.equal(await field('text', '新标签'), '普通标签');
     assert.deepEqual(errors, []);
     console.log('Card and designer checks passed');
   } finally {

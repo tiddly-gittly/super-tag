@@ -4,11 +4,13 @@ import type { IChangedTiddlers } from 'tiddlywiki';
 import { getFullSchemaFromFilter } from '../utils/getFullSchema';
 import { getSuperTagTraits } from '../utils/getTraits';
 import { Designer } from './designer';
+import { saveChanges } from './draft';
 import { fieldType, reserved, types } from './template';
 import { translator } from './ui';
 import { ValidatedInput } from './validatedInput';
 
 const template = '$:/plugins/linonetwo/super-tag/Card';
+$tw.hooks.addHook('th-saving-tiddler', saveChanges);
 
 function describe(key: string, schema: JSONSchema4, tag: string) {
   let kind = fieldType(schema);
@@ -43,7 +45,7 @@ class Form extends Widget {
 
   private schemas() {
     const filter = this.getAttribute('filter');
-    if (filter === undefined) return getSuperTagTraits(this.note);
+    if (filter === undefined) return getSuperTagTraits(this.note, this.dependencies);
     const { fullSchema } = getFullSchemaFromFilter(filter, this.note, this);
     return [{ title: '', traits: [{ schema: fullSchema }] }];
   }

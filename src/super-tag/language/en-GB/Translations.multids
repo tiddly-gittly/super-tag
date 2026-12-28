@@ -19,13 +19,21 @@ Options: Options, separated by commas
 SavedKey: Storage key
 Affected: Notes with this tag:
 Hint: Renaming or removing a field keeps existing values. We recommend pinning 1–3 fields.
-Shared: Shared fields · pins apply only to this tag
+Shared: Changes to fields and translations also affect:
+Trait: TraitTag:
+Reuse: Reuse an existing TraitTag
+CreateTrait: Adding fields will create this TraitTag:
+Definition: Back to fields
+Translate: Edit translations
+Language: Language code
+FieldDescription: Description
+TranslationHint: Enter a language code (e.g. zh-Hans, en-GB). Only display text changes. Clear and save to remove a local translation.
 tiddler: Tiddler reference
 Search: Find a tiddler…
 Clear: Clear reference
 NoMatches: No matching tiddlers
 ReadOnly: Read only
-Conflict: The template changed elsewhere or is shared with another tag. Check the source template and try again.
+Conflict: Invalid or concurrently edited template. Field and translation changes were not applied. Check:
 Invalid: Use unique field names. Avoid reserved names and fields from other templates.
 InvalidOptions: Provide at least two distinct options.
 NotApplied: This change has not been applied. Saving will use the last valid settings.

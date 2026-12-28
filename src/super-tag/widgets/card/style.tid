@@ -20,13 +20,19 @@ type: text/css
 .st-results { justify-items: start; }
 .st-result { text-align: start; }
 .st-panel, .st-template { margin-block: .75em; }
-.st-group-name, .st-inherited, .st-preview {
+.st-group-name, .st-languages, .st-preview {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .5em;
 }
-.st-group-name, .st-inherited { justify-content: space-between; }
+.st-group-name { justify-content: space-between; }
+.st-languages, .st-tabs:not(:empty), .st-translations { margin-block: .5em; }
+.st-languages .st-locale { flex: 0 1 9em; min-width: 0; max-width: 100%; }
+.st-reuse button { display: block; overflow-wrap: anywhere; }
+.st-tabs button { max-width: 100%; overflow-wrap: anywhere; }
+.st-translations label { display: grid; grid-template-columns: minmax(5em, 30%) minmax(0, 1fr); gap: .5em; align-items: center; margin-block: .25em; }
+.st-translation { min-width: 0; }
 .st-property { display: grid; grid-template-columns: minmax(4em, 25%) minmax(0, 1fr); align-items: center; gap: .5em; }
 .st-check { display: flex; }
 .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

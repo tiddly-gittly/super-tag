@@ -10,6 +10,8 @@ title: $:/plugins/linonetwo/super-tag/language/zh-Hans/Readme
 
 「条目引用」可搜索其他条目，选中后存入标题。常显字段名保存在超级标签的 `st-pins` 列表里，可以单独设置共享字段是否常显。若主题没有原生标签栏，在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
 
+字段定义保存在独立的特质标签里。可以复用已有特质标签，也可以在多个页签间切换。点「编辑翻译」可修改字段名称、说明和选项的译文。修改定义和翻译会影响所有共用该特质标签的超级标签。取消编辑即可一起放弃修改。
+
 请参阅以下资源，了解如何使用：
 
 * 论坛帖子[[SuperTag插件，在视图模板上自动生成一个字段编辑器|https://talk.tiddlywiki.org/t/supertag-plugin-auto-generate-a-field-editor-on-view-template/6245]]

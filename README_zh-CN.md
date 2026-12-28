@@ -20,9 +20,26 @@
 - 建议 TiddlyWiki 5.3.8 及以上版本。若主题替换了原生标签栏，可在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
 - 在故事河中，SuperTag 通过 `$:/tags/ViewTemplate/Tags` 显示摘要。只加载 `$:/tags/ViewTemplate` 插件模板的容器会得到当前条目的完整表单，无需识别 SuperTag 或调用它的微件。
 - 超级标签条目的 `st-pins` 是原生字段名列表（如 `status author`）。空列表表示全部取消常显；没有该字段的旧模板默认显示前两个已有值的字段。勾选共享字段只影响当前标签。
-- 生成器只写标签条目自己的 `st-schema` 和 `st-pins` 字段，不修改普通标签或共享 TraitTag。
+- 字段只定义在特质标签（带 `$:/SuperTag/TraitTag` 标签的条目）的 `schema` 中。首次添加字段并保存时，自动创建独立的 `$:/TraitTag/书籍`（重名时使用新标题），并通过原生标签关联。导出时请同时导出特质标签和翻译。
+- 选择「复用已有特质标签」可关联其他字段组。一个直接编辑，多个通过页签切换；也可以直接编辑特质标签。字段定义和翻译影响所有使用它的超级标签。修改只暂存在草稿上，原生 `th-saving-tiddler` 钩子在确认保存时写入关联条目，取消不创建任何条目。
 - 改显示名保留字段键，移除定义不清除笔记中的值。笔记直接保存原生字段。`{"type":"string","format":"tiddler"}` 存储单个条目标题，不自动追踪重命名。
 - `<$supertag-form/>` 和 `<$json-editor-form filter="…"/>` 仍可使用。WikiText 模板支持平铺的文本、单选、数字、布尔、日期、颜色和引用等字段，不是完整 JSON Schema 验证器。嵌套结构和受保护字段只读。多标签同名字段沿用后者优先。
+
+## 翻译字段
+
+点「编辑翻译」选择或输入语言代码，编辑名称、说明和单选项的显示文字。卡头预览跟随所选语言，存储键和选项值不变。清空后保存可撤销本地覆盖。[编辑器截图](docs/translations.png)
+
+第三方语言包可直接提供同名影子条目。以名为 `阅读进度` 的特质标签和 `status` 字段为例，`.multids` 文件可以写成：
+
+```text
+title: $:/language/SuperTag/zh-Hans/阅读进度/
+
+status/Title: 阅读状态
+status/Description: 当前阅读阶段
+status/Options/reading: 在读
+```
+
+使用特质标签的完整标题（含 `$:/TraitTag/` 等前缀）。按当前语言查找上述条目，再回退到原 `lingo-base` 的当前语言、英语和原始文字。重命名超级标签不影响翻译；重命名特质标签时需同步调整翻译路径。
 
 安装依赖后，用 `pnpm run build` 和 `pnpm run test:card` 在干净的 Wiki 中测试发布包（需要 Playwright Chromium）。
 

@@ -3,7 +3,7 @@ tags: $:/tags/ViewTemplate/Tags
 
 \whitespace trim
 <%if [{$:/config/SuperTag/BelowTags}!match[yes]] %>
-  <%if [<storyTiddler>tags[]has[st-schema]] [<storyTiddler>tags[]tags[]tag[$:/SuperTag/TraitTag]] %>
+  <%if [<storyTiddler>tags[]tags[]tag[$:/SuperTag/TraitTag]] %>
     <$supertag-card tiddler=<<storyTiddler>>/>
   <%endif%>
 <%endif%>

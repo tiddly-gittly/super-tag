@@ -19,13 +19,21 @@ Options: 选项，用逗号分隔
 SavedKey: 存储字段
 Affected: 使用此标签的笔记数：
 Hint: 改名或移除字段不会删除笔记中已有的值。建议常显 1–3 项。
-Shared: 共享字段 · 仅设置此标签的常显项
+Shared: 修改字段或翻译也会影响：
+Trait: 特质标签：
+Reuse: 复用已有特质标签
+CreateTrait: 添加字段后将创建特质标签：
+Definition: 返回字段设计
+Translate: 编辑翻译
+Language: 语言代码
+FieldDescription: 字段说明
+TranslationHint: 输入语言代码（如 zh-Hans、en-GB）。只翻译显示文字，清空并保存可移除自己的翻译。
 tiddler: 条目引用
 Search: 搜索条目…
 Clear: 清除引用
 NoMatches: 未找到条目
 ReadOnly: 只读
-Conflict: 模板已被其他地方修改或被多个标签共用。请检查原始模板后再试。
+Conflict: 字段定义无效或正在其他地方编辑，未应用字段和翻译改动。请检查：
 Invalid: 请填写不同的字段名，避开保留字段和已有模板的字段名。
 InvalidOptions: 单选需要至少两个不重复的选项。
 NotApplied: 此次改动未写入草稿，保存将使用上次有效的设置。

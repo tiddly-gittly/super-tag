@@ -1,165 +1,287 @@
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
-import { type Field, keyOf, readTemplate, serialize, sharedProperties, types, validate } from './template';
+import type { IChangedTiddlers, Tiddler } from 'tiddlywiki';
+import { currentLanguage, translateSchema, translationPrefix } from '../utils/translateSchema';
+import { type Change, pending } from './draft';
+import { choices, keyOf, locked, marker, readTemplate, serialize, types, validate } from './template';
 import { button, element, option, translator } from './ui';
 
+function traitNames(source: Tiddler) {
+  if (source.fields.tags?.includes(marker)) return [source.getFieldString('draft.of')];
+  return (source.fields.tags ?? []).filter((name) => $tw.wiki.getTiddler(name)?.fields.tags?.includes(marker));
+}
+
+function loadTraits(source: Tiddler, direct: boolean) {
+  const names = traitNames(source);
+  const changes = pending(source);
+  const created = changes.find((item) => item.create);
+  if (created) names.push(created.title);
+  if (!names.length) names.push($tw.wiki.generateNewTitle(`$:/TraitTag/${source.getFieldString('draft.title')}`, {}));
+  const pinned = source.getFieldList('st-pins');
+  return names.map((title) => {
+    const trait = direct ? source : $tw.wiki.getTiddler(title);
+    const change: Change = changes.find((item) => item.title === title) ?? {
+      title,
+      before: trait?.getFieldString('schema') ?? '',
+      create: !trait,
+      translations: {},
+    };
+    const template = readTemplate(direct ? source.getFieldString('schema') : change.schema ?? change.before);
+    if (!template) throw new Error(title);
+    for (const field of template.fields) field.pinned = pinned.includes(keyOf(field));
+    return { ...template, change };
+  });
+}
+
 export class Designer extends Widget {
+  private names = '';
+
+  public refresh(changes: IChangedTiddlers) {
+    const title = this.getVariable('currentTiddler');
+    const source = $tw.wiki.getTiddler(title);
+    if (!source || !(title in changes) || this.names === JSON.stringify(traitNames(source))) return false;
+    this.refreshSelf();
+    return true;
+  }
+
   public render(parent: HTMLElement, nextSibling: Element | null) {
     this.parentDomNode = parent;
     this.computeAttributes();
     const title = this.getVariable('currentTiddler');
     const source = $tw.wiki.getTiddler(title);
-    const tag = source?.getFieldString('draft.of');
-    if (!source || !tag || tag.startsWith('$:/')) return;
+    const tag = source?.getFieldString('draft.of') ?? '';
+    if (!source || !tag) return;
+    const direct = !!source.fields.tags?.includes(marker);
+    this.names = JSON.stringify(traitNames(source));
     const t = translator();
     const root = parent.ownerDocument.createElement('div');
     root.className = 'st-ui st-designer';
     parent.insertBefore(root, nextSibling);
     this.domNodes.push(root);
-
-    const raw = source.getFieldString('st-schema');
-    const loaded = raw ? readTemplate(raw) : [];
-    const shared = sharedProperties(title);
-    if (!loaded || !shared) {
-      element(root, 'div', 'st-error', t('Conflict'));
-      return;
-    }
-    const fields: Field[] = loaded;
-    const inherited: Field[] = Array.from(shared, ([key, property]) => ({
-      key,
-      label: property.title || key,
-      type: 'text',
-      choices: '',
-      pinned: false,
-    }));
-    const allFields = () => [...inherited, ...fields];
-    if (source.hasField('st-pins')) {
-      const pinned = source.getFieldList('st-pins');
-      for (const field of allFields()) field.pinned = pinned.includes(keyOf(field));
-    }
     const error = element(root, 'div', 'st-error');
     error.setAttribute('role', 'alert');
+    let traits: ReturnType<typeof loadTraits>;
+    try {
+      traits = loadTraits(source, direct);
+    } catch (cause) {
+      error.textContent = `${t('Conflict')} ${String(cause)}`;
+      return;
+    }
+    let active = traits[0];
+    const allFields = () => traits.flatMap((trait) => trait.fields);
     const preview = element(root, 'div', 'st-preview');
     const previewPins = () => {
       preview.replaceChildren();
-      if (!allFields().length) return;
+      if (direct || !allFields().length) return;
       element(preview, 'span', 'st-label', t('Preview'));
-      for (const field of allFields().filter((f) => f.pinned)) {
-        const chip = element(preview, 'span', 'st-example');
-        element(chip, 'span', 'st-label', field.label || t('Label'));
-        if (field.type === 'select') element(chip, 'span', 'st-value', field.choices.split(/[,，]/)[0]?.trim());
+      for (const { fields, change, schema } of traits) {
+        const lang = translating ? language : currentLanguage();
+        const defaults = schema['lingo-base'] ? translateSchema(schema, undefined, undefined, lang).properties : undefined;
+        for (const field of fields.filter((item) => item.pinned)) {
+          const chip = element(preview, 'span', 'st-example');
+          const key = keyOf(field);
+          const translated = translation(change, lang, `${key}/Title`);
+          element(chip, 'span', 'st-label', translated || defaults?.[key]?.title || field.label || t('Label'));
+          const first = choices(field)[0];
+          if (field.type === 'select' && first) {
+            const labels = (defaults?.[key]?.options as { enum_titles?: string[] } | undefined)?.enum_titles;
+            element(chip, 'span', 'st-value', translation(change, lang, `${key}/Options/${first}`) || labels?.[0] || first);
+          }
+        }
       }
       element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
-    // Always merge into the latest TW draft: title, body and ordinary tags may
-    // have changed since render. Native save/cancel owns the actual tag.
-    const updateDraft = () => {
+    const tabs = element(root, 'div', 'tc-tab-buttons st-tabs');
+    const panel = element(root, 'div', 'st-trait');
+    const updateDraft = (kind: 'schema' | 'pin' | 'translation') => {
       previewPins();
       const current = $tw.wiki.getTiddler(title);
-      const existing = sharedProperties(title);
-      if (!current || current.getFieldString('draft.of') !== tag || !existing) {
-        error.textContent = t('Conflict');
-        return;
-      }
-      const invalid = validate(fields, [...existing.keys()]);
+      if (!current || current.getFieldString('draft.of') !== tag) return;
+      const shared = traits.filter((trait) => trait !== active).flatMap((trait) => trait.fields.map(keyOf));
+      const invalid = kind === 'schema' || error.textContent ? validate(active.fields, shared) : undefined;
       error.textContent = invalid ? `${t(invalid)} ${t('NotApplied')}` : '';
       if (invalid) return;
+      if (kind === 'schema') active.change.schema = serialize(active.fields, active.schema);
+      const changes = traits.filter(({ change, fields }) =>
+        (!change.create || fields.length > 0) && ((!direct && change.schema !== undefined) || Object.keys(change.translations).length)
+      ).map(({ change }) => change);
       const pins = allFields().filter((field) => field.pinned).map(keyOf);
       const draft = new $tw.Tiddler(current, {
-        'st-schema': fields.length ? serialize(fields) : undefined,
-        'st-pins': allFields().length ? $tw.utils.stringifyList(pins) : undefined,
+        'st-changes': changes.length ? JSON.stringify(changes) : undefined,
+        ...(direct && kind === 'schema' ? { schema: active.change.schema } : {}),
+        ...(!direct && (kind === 'pin' || (kind === 'schema' && (active.change.create || current.hasField('st-pins') || pins.length)))
+          ? { 'st-pins': allFields().length ? $tw.utils.stringifyList(pins) : undefined }
+          : {}),
       }, $tw.wiki.getModificationFields());
       $tw.wiki.addTiddler(draft);
     };
-    const pinControl = (row: HTMLElement, field: Field) => {
-      const label = element(row, 'label', 'tc-checkbox st-pin');
-      const pin = element(label, 'input', '');
-      pin.type = 'checkbox';
-      pin.checked = field.pinned;
-      label.classList.toggle('tc-checkbox-checked', pin.checked);
-      pin.onchange = () => {
-        field.pinned = pin.checked;
-        label.classList.toggle('tc-checkbox-checked', pin.checked);
-        updateDraft();
-      };
-      element(label, 'span', '', t('Pin'));
-    };
-    if (inherited.length) element(root, 'div', 'st-hint', t('Shared'));
-    for (const field of inherited) {
-      const row = element(root, 'div', 'st-inherited');
-      element(row, 'span', '', field.label).title = keyOf(field);
-      pinControl(row, field);
-    }
-    const rows = element(root, 'div', 'st-rows');
-    const add = () => {
-      fields.push({ type: 'text', label: '', choices: '', pinned: allFields().length < 2 });
-      draw();
-      rows.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
-    };
-    button(root, `＋ ${t('Add')}`, add, 'tc-btn-invisible tc-tiddlylink st-add');
-    element(root, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
 
+    function translation(change: Change, language: string, path: string) {
+      const id = `${language}/${path}`;
+      return Object.hasOwn(change.translations, id) ? change.translations[id].text : $tw.wiki.getTiddlerText(translationPrefix(change.title, language) + path, '');
+    }
+
+    let language = currentLanguage();
+    let translating = false;
     function draw() {
-      rows.replaceChildren();
+      tabs.replaceChildren();
+      panel.replaceChildren();
+      const { fields, change } = active;
+      panel.dataset.stTrait = change.title;
+      if (traits.length > 1) {
+        tabs.setAttribute('role', 'tablist');
+        for (const trait of traits) {
+          const tab = button(tabs, trait.change.title.replace(/^\$:\/TraitTag\//, ''), () => {
+            if (error.textContent) return;
+            active = trait;
+            draw();
+          }, trait === active ? 'tc-tab-selected' : '');
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', String(trait === active));
+        }
+      }
+      const others = $tw.wiki.getTiddlersWithTag(change.title).filter((name) => name !== tag && !$tw.wiki.getTiddler(name)?.hasField('draft.of'));
+      if (!direct && traits.length === 1) element(panel, 'div', 'st-hint', `${t(change.create ? 'CreateTrait' : 'Trait')} ${change.title}`);
+      if (others.length) element(panel, 'div', 'st-shared', `${t('Shared')} ${others.join(' · ')}`);
+      const controls = element(panel, 'div', 'st-languages');
+      button(controls, translating ? t('Definition') : t('Translate'), () => {
+        if (error.textContent) return;
+        if (!translating && fields.some((field) => !keyOf(field))) {
+          panel.querySelector<HTMLInputElement>('.st-name:placeholder-shown')?.focus();
+          return;
+        }
+        translating = !translating;
+        draw();
+      }, 'tc-btn-invisible tc-tiddlylink st-translate');
+      if (translating) {
+        previewPins();
+        const locale = element(controls, 'input', 'tc-edit-texteditor st-locale');
+        locale.setAttribute('aria-label', t('Language'));
+        locale.value = language;
+        const languages = new Set(['en-GB', ...$tw.wiki.filterTiddlers('[all[shadows+tiddlers]plugin-type[language]get[name]]')]);
+        for (const code of languages) {
+          if (code !== language) {
+            button(controls, code, () => {
+              language = code;
+              draw();
+            }, 'tc-btn-invisible tc-tiddlylink st-language');
+          }
+        }
+        locale.onchange = () => {
+          const code = locale.value.trim();
+          if (!/^[a-zA-Z0-9-]+$/.test(code)) {
+            locale.value = language;
+            return;
+          }
+          language = code;
+          draw();
+        };
+        element(panel, 'div', 'st-hint', t('TranslationHint'));
+        const defaults = translateSchema(active.schema, undefined, undefined, language).properties;
+        for (const field of fields) {
+          const row = element(panel, 'div', 'st-translations');
+          const key = keyOf(field);
+          element(row, 'strong', '', field.label === key || active.schema['lingo-base'] ? key : `${field.label} · ${key}`);
+          const input = (part: string, label: string, fallback?: string) => {
+            const path = `${key}/${part}`;
+            const id = `${language}/${path}`;
+            const target = translationPrefix(change.title, language) + path;
+            const wrapper = element(row, 'label', '', label);
+            const text = element(wrapper, 'input', 'tc-edit-texteditor st-translation');
+            text.title = target;
+            text.placeholder = fallback ?? '';
+            text.value = translation(change, language, path);
+            text.oninput = () => {
+              field.key = key;
+              const before = Object.hasOwn(change.translations, id) ? change.translations[id].before : $tw.wiki.getTiddlerText(target);
+              if (text.value === (before ?? '')) Reflect.deleteProperty(change.translations, id);
+              else change.translations[id] = { before, text: text.value };
+              updateDraft('translation');
+            };
+          };
+          const fallback = defaults?.[key];
+          input('Title', t('Label'), active.schema['lingo-base'] ? fallback?.title : field.label);
+          input('Description', t('FieldDescription'), fallback?.description);
+          if (field.type === 'select') {
+            const values = locked(field) ? field.original?.enum : choices(field);
+            const labels = (fallback?.options as { enum_titles?: string[] } | undefined)?.enum_titles;
+            for (const [index, value] of (values ?? []).entries()) {
+              if (typeof value !== 'object') input(`Options/${String(value)}`, String(value), labels?.[index] ?? String(value));
+            }
+          }
+        }
+        return;
+      }
+      const defaults = active.schema['lingo-base'] ? translateSchema(active.schema, change.title).properties : undefined;
+      const rows = element(panel, 'div', 'st-rows');
+      button(panel, `＋ ${t('Add')}`, () => {
+        fields.push({ type: 'text', label: '', choices: '', pinned: !direct && allFields().length < 2 });
+        draw();
+        panel.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
+      }, 'tc-btn-invisible tc-tiddlylink st-add');
+      if (!direct) element(panel, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
       fields.forEach((field, index) => {
         const row = element(rows, 'div', 'st-row');
         const name = element(row, 'input', 'tc-edit-texteditor st-name');
         name.placeholder = t('Label');
         name.setAttribute('aria-label', t('Label'));
-        name.value = field.label;
+        name.value = defaults?.[keyOf(field)]?.title ?? field.label;
+        name.readOnly = !!(active.schema['lingo-base'] && field.original?.title);
         const type = element(row, 'select', 'tc-edit-texteditor st-type');
         type.setAttribute('aria-label', t('Type'));
         for (const kind of types) option(type, kind, t(kind));
+        if (!types.includes(field.type)) option(type, field.type, field.type);
         type.value = field.type;
-        pinControl(row, field);
+        type.disabled = !!locked(field);
+        if (!direct) {
+          const label = element(row, 'label', 'tc-checkbox st-pin');
+          const pin = element(label, 'input', '');
+          pin.type = 'checkbox';
+          pin.checked = field.pinned;
+          label.classList.toggle('tc-checkbox-checked', pin.checked);
+          pin.onchange = () => {
+            field.pinned = pin.checked;
+            label.classList.toggle('tc-checkbox-checked', pin.checked);
+            updateDraft('pin');
+          };
+          element(label, 'span', '', t('Pin'));
+        }
         const tools = element(row, 'div', 'st-tools');
-        const move = (offset: number) => {
-          fields.splice(index, 1);
-          fields.splice(index + offset, 0, field);
-          draw();
-          updateDraft();
+        const tool = (icon: string, key: string, offset: number) => {
+          const target = index + offset;
+          const control = button(tools, icon, () => {
+            fields.splice(index, 1);
+            if (offset) fields.splice(target, 0, field);
+            draw();
+            updateDraft('schema');
+          }, `tc-btn-invisible st-${key.toLowerCase()}`);
+          control.disabled = target < 0 || target >= fields.length;
+          control.title = t(key);
+          control.setAttribute('aria-label', control.title);
         };
-        const up = button(tools, '↑', () => {
-          move(-1);
-        }, 'tc-btn-invisible st-up');
-        up.disabled = index === 0;
-        up.title = t('Up');
-        up.setAttribute('aria-label', up.title);
-        const down = button(tools, '↓', () => {
-          move(1);
-        }, 'tc-btn-invisible st-down');
-        down.disabled = index === fields.length - 1;
-        down.title = t('Down');
-        down.setAttribute('aria-label', down.title);
-        const remove = button(tools, '×', () => {
-          fields.splice(index, 1);
-          draw();
-          updateDraft();
-        }, 'tc-btn-invisible st-remove');
-        remove.title = t('Remove');
-        remove.setAttribute('aria-label', remove.title);
+        tool('↑', 'Up', -1);
+        tool('↓', 'Down', 1);
+        tool('×', 'Remove', 0);
         const values = element(row, 'input', 'tc-edit-texteditor st-options');
         values.placeholder = t('Options');
         values.setAttribute('aria-label', t('Options'));
         values.value = field.choices;
+        values.readOnly = !!locked(field);
         values.oninput = () => {
           field.choices = values.value;
-          updateDraft();
+          updateDraft('schema');
         };
         values.hidden = field.type !== 'select';
         type.onchange = () => {
           field.type = type.value;
-          values.hidden = type.value !== 'select';
-          updateDraft();
+          values.hidden = field.type !== 'select';
+          updateDraft('schema');
         };
-        const update = () => {
+        name.title = `${t('SavedKey')}: ${keyOf(field)}`;
+        name.oninput = () => {
           field.label = name.value;
           name.title = `${t('SavedKey')}: ${keyOf(field)}`;
+          updateDraft('schema');
         };
-        name.oninput = () => {
-          update();
-          updateDraft();
-        };
-        update();
       });
       previewPins();
     }

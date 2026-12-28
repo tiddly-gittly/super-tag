@@ -4,11 +4,26 @@ list-after: $:/core/ui/EditTemplate/tags
 
 \whitespace trim
 <$let tagTitle={{!!draft.of}}>
-  <%if [<tagTitle>!is[system]!match[]] %>
-    <%if [<tagTitle>tagging[]limit[1]] [all[current]has[st-schema]] [all[current]tags[]tag[$:/SuperTag/TraitTag]] %>
+  <%if [<tagTitle>!is[system]!match[]] [all[current]tag[$:/SuperTag/TraitTag]] %>
+    <%if [<tagTitle>tagging[]limit[1]] [all[current]tag[$:/SuperTag/TraitTag]] [all[current]tags[]tag[$:/SuperTag/TraitTag]] %>
       <fieldset class="st-template" data-st-tag={{!!draft.title}}>
         <legend class="st-legend"><<st-lingo Design>> · <$text text={{!!draft.title}}/></legend>
         <$supertag-designer/>
+        <%if [all[current]!tag[$:/SuperTag/TraitTag]] %>
+          <$let available={{{ [all[shadows+tiddlers]tag[$:/SuperTag/TraitTag]!is[draft]!title<tagTitle>has[schema]] -[all[current]tags[]] +[format:titlelist[]join[ ]] }}}>
+            <%if [<available>!is[blank]] %>
+              <details class="st-reuse">
+                <summary><<st-lingo Reuse>></summary>
+                <$list filter="[enlist<available>]" variable="trait">
+                  <$button class="tc-btn-invisible tc-tiddlylink">
+                    <$action-listops $field="tags" $subfilter="[<trait>]"/>
+                    ＋ <$text text=<<trait>>/>
+                  </$button>
+                </$list>
+              </details>
+            <%endif%>
+          </$let>
+        <%endif%>
       </fieldset>
     <%endif%>
   <%endif%>
