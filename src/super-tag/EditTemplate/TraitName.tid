@@ -4,10 +4,7 @@ title: $:/plugins/linonetwo/super-tag/EditTemplate/TraitName
 <%if [<stCreate>match[yes]] %>
   <label class="st-trait-name">
     <span><<st-lingo TraitName>></span>
-    <span class="st-trait-input">
-      <span class="st-hint"><$text text="$:/TraitTag/"/></span>
-      <$edit-text field="st-trait-name" default=<<stBase>> placeholder=<<stBase>> class="tc-edit-texteditor st-trait-suffix"/>
-    </span>
+    <$edit-text field="st-trait-name" default=<<stBase>> placeholder=<<stBase>> class="tc-edit-texteditor st-trait-input"/>
   </label>
   <%if [all[current]has:field[st-trait-name]] %>
     <$button class="tc-btn-invisible tc-tiddlylink st-auto-name">

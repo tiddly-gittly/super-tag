@@ -15,12 +15,20 @@ See following resources to learn how to use:
 * talk forum post [SuperTag plugin, auto-generate a field editor on view template](https://talk.tiddlywiki.org/t/supertag-plugin-auto-generate-a-field-editor-on-view-template/6245)
 * Demo site [SuperTag plugin's demo site](https://tiddly-gittly.github.io/super-tag/)
 
+## Naming a TraitTag
+
+Saving the first field on `Book` creates an ordinary tiddler called `Book fields` by default. [Choose a descriptive title](docs/naming.png) such as `Reading progress` to make it easy to find and reuse on `Magazine`. If a title is taken, the editor suggests a numbered alternative or offers to reuse an existing TraitTag.
+
+The examples use `$:/TraitTag/Priority` to illustrate **plugin-provided definitions**. Plugin authors should use stable, language-independent system titles such as `$:/TraitTag/MyPlugin/Priority` to avoid collisions with notes and other plugins. `Task` and `任务` can then reference the same definition. Translate labels, not titles or storage keys.
+
+Both kinds of TraitTag carry the `$:/SuperTag/TraitTag` marker and store field definitions in `schema`. A tiddler tagged with one or more TraitTags is a SuperTag. Neither a title prefix nor a separate SuperTag marker is required.
+
 ## Storage and compatibility
 
 - Use TiddlyWiki 5.3.8 or later. The summary shares the native tag row. For custom themes without that hook, enable **Place the summary below tags** in Control Panel → Settings → SuperTag.
 - The story uses `$:/tags/ViewTemplate/Tags` for the summary. Hosts that transclude only plugin templates from `$:/tags/ViewTemplate` get the full form for the current tiddler without having to detect SuperTag or invoke its widgets.
 - `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides all pins. Unconfigured legacy templates show the first two populated fields. Pinning a shared field does not change its TraitTag.
-- Only a TraitTag (tagged `$:/SuperTag/TraitTag`) stores a `schema`. Saving the first field creates a separate `$:/TraitTag/Book`, linked via native tags. Its [name](docs/naming.png) follows the tag title until customized. A collision shows a numbered alternative instead of overwriting anything. Existing TraitTags link to their own tiddlers. Export the TraitTags and their translations with the SuperTag.
+- Existing TraitTags link to their own tiddlers. Export the TraitTags and any translations with the SuperTag.
 - Choose **Reuse an existing TraitTag** to link an existing group. Edit one group directly or switch tabs when there are several. Editing a TraitTag directly also works. Field definitions and translations affect every SuperTag using that TraitTag. Pending edits live only on the draft: `th-saving-tiddler` commits them on native save, and cancel discards them.
 - For personal use, enter labels and options directly. No translation tiddlers are created. **Advanced settings → Edit translations** accepts installed languages or a language code. Translate labels, descriptions and option text without changing stored keys or values. Clear and save to remove a local override. [Screenshot](docs/translations.png)
 - Language packs can supply shadow tiddlers at `$:/language/SuperTag/<language>/<full TraitTag title>/<field key>/Title`, `…/Description` and `…/Options/<stored value>`. If missing, existing `lingo-base` translations (current language, then English) and original text are used. Renaming a SuperTag does not affect translations; renaming the TraitTag requires updating its translation paths.

@@ -497,7 +497,7 @@
 				"color": "orange",
 				"size": "s",
 				"w": 8,
-				"text": "Add a tag,\nAutoGenerate\nForm under tiddler",
+				"text": "Add a tag,\nshow fields in\nthe card header",
 				"font": "draw",
 				"align": "middle",
 				"autoSize": true,

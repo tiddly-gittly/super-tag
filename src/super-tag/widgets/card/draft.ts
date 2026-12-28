@@ -17,13 +17,15 @@ export function pending(draft: Tiddler): Change[] {
   return data;
 }
 
-// The edit-text default follows draft.title until the user supplies a suffix.
+// A TraitTag is identified by its marker tag, not a title prefix.
 // Resolve again on save: another draft or plugin may have taken the title.
 export function newTraitName(draft: Tiddler) {
-  const base = draft.getFieldString('draft.title').trim();
-  const name = draft.hasField('st-trait-name') ? draft.getFieldString('st-trait-name').trim() : base;
-  const requested = `$:/TraitTag/${name || base}`;
-  return { base, requested, title: $tw.wiki.generateNewTitle(requested, {}) };
+  const tag = draft.getFieldString('draft.title').trim();
+  const base = translator()('DefaultTraitName').replace('{tag}', () => tag);
+  const requested = draft.getFieldString('st-trait-name').trim() || base;
+  const title = $tw.wiki.generateNewTitle(requested, {});
+  // A pending rename can target a title not yet present in the wiki.
+  return { base, requested, title: title === tag ? $tw.wiki.generateNewTitle(base, {}) : title };
 }
 
 // th-saving-tiddler runs after TW confirms a rename, but before it writes the
@@ -43,7 +45,7 @@ export function saveChanges(saved: Tiddler, draft?: Tiddler) {
       const direct = tags.includes(marker) && title === draft.getFieldString('draft.of');
       const source = wiki.getTiddler(title);
       if (create) {
-        if (source || !title.startsWith('$:/TraitTag/') || !schema || title === saved.fields.title) throw new Error(title);
+        if (source || !title || !schema || title === saved.fields.title) throw new Error(title);
         tags.push(title);
       } else if (!direct && !tags.includes(title)) {
         continue; // The user removed this relation in TW's tag editor.

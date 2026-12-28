@@ -1,13 +1,7 @@
 title: language/en-GB/HowItWorks
 
-This is how SuperTag plugin works:
-
-# Auto generated form is displayed in a ViewTemplate that will show on the bottom of the tiddler
-## This ViewTemplate have a `<$list>` widget that conditionally shows the content
-## It shows if the tiddler has a SuperTag, and SuperTag has a TraitTag that tagged with `$:/SuperTag/TraitTag`.
-# A `<$supertag-form />` widget on this ViewTemplate
-## This widget will gather `schema` field on these TraitTags upon running
-## It uses [[eclipsesource/jsonforms|https://github.com/eclipsesource/jsonforms]] open source library to build the form
-## Fill in the form using tiddler's existed data
+# [[My reading note]] is tagged [[Book]], which is tagged [[Reading progress]]. The `$:/SuperTag/TraitTag` marker makes [[Reading progress]] a TraitTag, so [[Book]] is a SuperTag. Only tag relationships matter, not title prefixes.
+# The plugin reads the TraitTag's `schema` and the SuperTag's `st-pins`. The actual page number lives in a native field on the note.
+# In the story river, the view template shows a summary next to the tags. Choose ''All fields'' to expand the WikiText form. Other interfaces that embed only plugin view templates can show the full form directly.
 
 <$whiteboard tiddler="HowTechnicallySuperTagWorks" readonly="yes" height="900px" />

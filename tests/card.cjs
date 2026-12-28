@@ -61,7 +61,7 @@ async function main() {
     assert.equal(await page.locator('.tc-modal').count(), 0);
     assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('Reading list')), false);
     await save();
-    const reading = '$:/TraitTag/Reading list';
+    const reading = 'Reading list fields';
     assert.ok(await field('schema', reading));
     assert.deepEqual(await field('tags', reading), ['$:/SuperTag/TraitTag']);
     assert.equal(await field('schema', 'Reading list'), undefined);
@@ -348,6 +348,8 @@ async function main() {
     await save();
     assert.deepEqual(await field('tags', 'Books'), ['分类', '$:/TraitTag/出版', '状态组', reading]);
     await page.evaluate(() => {
+      $tw.wiki.addTiddler({ title: '$:/languages/zh-Hans', name: 'zh-Hans' });
+      $tw.wiki.setText('$:/language', 'text', undefined, '$:/languages/zh-Hans');
       $tw.wiki.addTiddler({ title: '新标签', text: '普通标签' });
       $tw.wiki.addTiddler({ title: '卡片', tags: ['新标签'] });
       $tw.wiki.addTiddler({ title: '$:/StoryList', list: ['新标签'] });
@@ -357,12 +359,14 @@ async function main() {
     await designer.locator('.st-add').click();
     await designer.locator('.st-name').fill('作者');
     await cancel();
-    assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('$:/TraitTag/新标签')), false);
+    assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('新标签字段')), false);
     await newTag.click();
     await designer.locator('.st-add').click();
     await designer.locator('.st-name').fill('作者');
     await save();
-    assert.deepEqual(await field('tags', '新标签'), ['$:/TraitTag/新标签']);
+    assert.deepEqual(await field('tags', '新标签'), ['新标签字段']);
+    assert.deepEqual(await field('tags', '新标签字段'), ['$:/SuperTag/TraitTag']);
+    assert.equal(await page.evaluate(() => $tw.wiki.tiddlerExists('$:/TraitTag/新标签')), false);
     assert.equal(await field('text', '新标签'), '普通标签');
     await page.evaluate(() => {
       const wiki = $tw.wiki;
@@ -370,12 +374,12 @@ async function main() {
         wiki.addTiddler({ title: name, text: 'My notes' });
         wiki.addTiddler({ title: name + '笔记', tags: [name] });
       }
-      wiki.addTiddler({ title: '$:/TraitTag/收藏', text: 'Keep this ordinary tiddler' });
-      wiki.addTiddler({ title: 'Busy draft', 'draft.of': '$:/TraitTag/收藏 1', 'draft.title': '$:/TraitTag/收藏 1' });
+      wiki.addTiddler({ title: '收藏字段', text: 'Keep this ordinary tiddler' });
+      wiki.addTiddler({ title: 'Busy draft', 'draft.of': '收藏字段 1', 'draft.title': '收藏字段 1' });
       wiki.addTiddler({ title: '$:/StoryList', list: ['私人书单', '收藏', '期刊', '资料'] });
     });
     const startEdit = (name) => page.locator(`[data-tiddler-title="${name}"] .tc-image-edit-button`).click();
-    const suffix = designer.locator('.st-trait-suffix');
+    const traitName = designer.locator('.st-trait-input');
     const rename = edit.locator('.tc-titlebar.tc-edit-texteditor');
     const setField = async (name) => {
       await designer.locator('.st-add').click();
@@ -384,53 +388,57 @@ async function main() {
     const translations = () => page.evaluate(() => $tw.wiki.filterTiddlers('[all[tiddlers]prefix[$:/language/SuperTag/]]'));
     const beforePersonal = await translations();
     await startEdit('私人书单');
-    assert.equal(await suffix.inputValue(), '私人书单');
+    assert.equal(await traitName.inputValue(), '私人书单字段');
+    assert.doesNotMatch(await designer.locator('.st-trait-name').innerText(), /\$:\/TraitTag\//);
     await setField('页数');
     assert.equal(await designer.locator('.st-translate').isVisible(), false);
     await rename.fill('藏书架');
-    await page.waitForFunction(() => document.querySelector('.st-trait-suffix').value === '藏书架');
-    await suffix.fill('个人阅读');
+    await page.waitForFunction(() => document.querySelector('.st-trait-input').value === '藏书架字段');
+    await traitName.fill('个人阅读');
     await rename.fill('藏书架二');
-    assert.equal(await suffix.inputValue(), '个人阅读');
+    assert.equal(await traitName.inputValue(), '个人阅读');
+    await traitName.fill('藏书架二');
+    assert.match(await designer.locator('.st-name-conflict').innerText(), /藏书架二字段/);
     await designer.locator('.st-auto-name').click();
-    await page.waitForFunction(() => document.querySelector('.st-trait-suffix').value === '藏书架二');
+    await page.waitForFunction(() => document.querySelector('.st-trait-input').value === '藏书架二字段');
     await save();
-    assert.deepEqual(await field('tags', '藏书架二'), ['$:/TraitTag/藏书架二']);
+    assert.deepEqual(await field('tags', '藏书架二'), ['藏书架二字段']);
     assert.equal(await field('st-trait-name', '藏书架二'), undefined);
     await startEdit('收藏');
-    assert.match(await designer.locator('.st-name-conflict').innerText(), /收藏 2/);
+    assert.match(await designer.locator('.st-name-conflict').innerText(), /收藏字段 2/);
     assert.equal(await designer.locator('.st-reuse-match').count(), 0);
     await setField('藏品');
     await save();
-    assert.deepEqual(await field('tags', '收藏'), ['$:/TraitTag/收藏 2']);
-    assert.equal(await field('text', '$:/TraitTag/收藏'), 'Keep this ordinary tiddler');
+    assert.deepEqual(await field('tags', '收藏'), ['收藏字段 2']);
+    assert.equal(await field('text', '收藏字段'), 'Keep this ordinary tiddler');
     await startEdit('期刊');
-    await suffix.fill('藏书架二');
+    await traitName.fill('藏书架二字段');
     await designer.locator('.st-reuse-match').click();
     await designer.locator('.st-trait-link a').waitFor();
     assert.equal(await designer.locator('.st-name').inputValue(), '页数');
     await save();
-    assert.deepEqual(await field('tags', '期刊'), ['$:/TraitTag/藏书架二']);
+    assert.deepEqual(await field('tags', '期刊'), ['藏书架二字段']);
     assert.equal(await field('st-trait-name', '期刊'), undefined);
     await startEdit('资料');
     await setField('评分');
-    await suffix.fill('藏书架二');
+    await traitName.fill('藏书架二字段');
     await designer.locator('.st-reuse-match').click();
-    await designer.getByRole('tab', { name: '藏书架二 1' }).click();
+    await designer.getByRole('tab', { name: '藏书架二字段 1' }).click();
     assert.equal(await designer.locator('.st-name').inputValue(), '评分');
-    await suffix.fill('我的评分');
+    await traitName.fill('我的评分');
     await save();
-    assert.deepEqual(await field('tags', '资料'), ['$:/TraitTag/藏书架二', '$:/TraitTag/我的评分']);
+    assert.deepEqual(await field('tags', '资料'), ['藏书架二字段', '我的评分']);
     assert.equal(await field('st-trait-name', '资料'), undefined);
     assert.equal(await field('text', '资料'), 'My notes');
-    assert.deepEqual(Object.keys(JSON.parse(await field('schema', '$:/TraitTag/我的评分')).properties), ['评分']);
-    assert.deepEqual(Object.keys(JSON.parse(await field('schema', '$:/TraitTag/藏书架二')).properties), ['页数']);
+    assert.deepEqual(Object.keys(JSON.parse(await field('schema', '我的评分')).properties), ['评分']);
+    assert.deepEqual(Object.keys(JSON.parse(await field('schema', '藏书架二字段')).properties), ['页数']);
     assert.deepEqual(await translations(), beforePersonal);
     await startEdit('期刊');
     await designer.locator('.st-trait-link a').click();
-    await page.locator('[data-tiddler-title="$:/TraitTag/藏书架二"]').waitFor();
+    await page.locator('[data-tiddler-title="藏书架二字段"]').waitFor();
     await cancel();
     await page.evaluate(() => {
+      $tw.wiki.setText('$:/language', 'text', undefined, '$:/languages/en-GB');
       $tw.wiki.addTiddler({ title: '计划' });
       $tw.wiki.addTiddler({ title: '本周计划', tags: ['计划'] });
       $tw.wiki.addTiddler({ title: '$:/StoryList', list: ['计划'] });
@@ -440,13 +448,27 @@ async function main() {
     await designer.locator('.st-advanced summary').click();
     await designer.locator('.st-translate').click();
     await designer.locator('.st-translation').first().fill('Deadline');
-    await suffix.fill('时间安排');
-    await page.evaluate(() => $tw.wiki.addTiddler({ title: '$:/TraitTag/时间安排', text: 'Added during edit' }));
+    await traitName.fill('时间安排');
+    await page.evaluate(() => $tw.wiki.addTiddler({ title: '时间安排', text: 'Added during edit' }));
     assert.match(await designer.locator('.st-name-conflict').innerText(), /时间安排 1/);
     await save();
-    assert.equal(await field('text', '$:/TraitTag/时间安排'), 'Added during edit');
-    assert.deepEqual(await field('tags', '计划'), ['$:/TraitTag/时间安排 1']);
-    assert.equal(await field('text', '$:/language/SuperTag/en-GB/$:/TraitTag/时间安排 1/截止日/Title'), 'Deadline');
+    assert.equal(await field('text', '时间安排'), 'Added during edit');
+    assert.deepEqual(await field('tags', '计划'), ['时间安排 1']);
+    assert.equal(await field('text', '$:/language/SuperTag/en-GB/时间安排 1/截止日/Title'), 'Deadline');
+    // A system title is allowed, but the prefix alone must never activate a schema.
+    await page.evaluate(() => {
+      $tw.wiki.addTiddler({ title: '任务', tags: ['$:/TraitTag/Priority'] });
+      $tw.wiki.addTiddler({ title: '示例任务', tags: ['任务'], priority: 'P1' });
+      $tw.wiki.addTiddler({ title: '$:/TraitTag/Priority', schema: JSON.stringify({
+        type: 'object', properties: { priority: { type: 'string', title: 'Priority' } },
+      }) });
+      $tw.wiki.addTiddler({ title: '$:/StoryList', list: ['示例任务'] });
+    });
+    const task = page.locator('[data-tiddler-title="示例任务"]');
+    await task.waitFor();
+    assert.equal(await task.locator('.st-card').count(), 0);
+    await page.evaluate(() => $tw.wiki.setText('$:/TraitTag/Priority', 'tags', undefined, ['$:/SuperTag/TraitTag']));
+    await task.locator('.st-chip[data-st-field="priority"]').waitFor();
     assert.deepEqual(errors, []);
     console.log('Card and designer checks passed');
   } finally {

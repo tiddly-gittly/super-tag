@@ -2,11 +2,15 @@ title: language/en-GB/Examples
 
 !! SuperTag
 
-!!! Task
+!!! Personal notes: ordinary titles
 
-[[Task]] is a SuperTag, [[MyExampleTask]] is a normal tiddler adds this SuperTag.
+Open [[My reading note]] to see the page in the card header. The note is tagged [[Book]], which is tagged [[Reading progress]]. The latter is an ordinary tiddler marked `$:/SuperTag/TraitTag`. For personal use, choose a title you can find and reuse easily.
 
-[[$:/TraitTag/ActionState]] and [[$:/TraitTag/Priority]] are example TraitTags adding to it.
+!!! Plugin examples: system titles
+
+[[MyExampleTask]] is tagged [[Task]].
+
+[[Task]] and [[任务]] share [[$:/TraitTag/ActionState]] and [[$:/TraitTag/Priority]]. This illustrates the convention recommended for plugin authors: use a stable system title across languages and translate the display text separately. The prefix does not make a tiddler a TraitTag.
 
 !!! Counter
 

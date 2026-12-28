@@ -30,10 +30,8 @@ type: text/css
 .st-languages, .st-tabs:not(:empty), .st-translations { margin-block: .5em; }
 .st-languages .st-locale { flex: 0 1 9em; min-width: 0; max-width: 100%; }
 .st-reuse button { display: block; overflow-wrap: anywhere; }
-.st-trait-name, .st-trait-input { display: flex; align-items: center; gap: .35em; }
-.st-trait-name { flex-wrap: wrap; margin-block: .5em; }
+.st-trait-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .5em; }
 .st-trait-input { flex: 1 1 19em; min-width: 0; }
-.st-trait-suffix { flex: 1; min-width: 0; }
 .st-name-conflict .st-reuse-match { display: block; }
 .st-advanced, .st-reuse { margin-block-start: .5em; }
 .st-tabs button { max-width: 100%; overflow-wrap: anywhere; }

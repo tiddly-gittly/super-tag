@@ -10,7 +10,9 @@ title: $:/plugins/linonetwo/super-tag/language/en-GB/Readme
 
 Tiddler references store the selected title. Pins live in the SuperTag's `st-pins` field; changing them never edits a shared TraitTag. For themes without the native tag row, enable the fallback in Control Panel → Settings → SuperTag.
 
-Field definitions live on separate TraitTags. A new TraitTag follows the tag title until you customize its name. If the name is taken, the editor shows a unique alternative. You can also reuse an existing TraitTag, open its link, or switch tabs to edit each one.
+Saving the first field creates an ordinary tiddler called `Book fields`. For personal use, choose a title such as `Reading progress` that is easy to find and reuse. If the name is taken, the editor shows a unique alternative. You can also reuse an existing TraitTag, open its link, or switch tabs to edit each one.
+
+Plugin authors should use stable system titles such as `$:/TraitTag/Priority` so different languages can share one definition. The `$:/SuperTag/TraitTag` marker identifies a TraitTag, not the title prefix. Tagging a tiddler with a TraitTag makes it a SuperTag.
 
 Use your own language directly for labels and options. For multilingual use, choose ''Advanced settings → Edit translations''. Definitions and translations are shared across all tags using that TraitTag. Cancel discards these changes together.
 

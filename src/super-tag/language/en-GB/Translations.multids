@@ -23,6 +23,7 @@ Shared: Changes to fields and translations also affect:
 Trait: TraitTag:
 Reuse: Reuse an existing TraitTag
 TraitName: TraitTag name
+DefaultTraitName: {tag} fields
 AutoName: Use tag name again
 NameTaken: Name in use. New fields will be saved separately as:
 KeepNew: Fields already entered will stay in a separate TraitTag.

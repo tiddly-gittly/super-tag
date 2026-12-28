@@ -1,6 +1,8 @@
 title: language/zh-Hans/TraitTag developer - create TraitTag
 
-作为一个开发者，你会想要创建你自己的特质标签。
+个人使用时，直接在标签条目的「设计字段」里新建即可。推荐使用[[阅读进度]]这样的普通标题，不需要手写 JSON。
+
+开发插件时，建议为字段组选择稳定的系统标题，如 `$:/TraitTag/MyPlugin/Priority`。加入插件名能降低重名风险。示例中的 [[$:/TraitTag/Priority]] 由 [[任务]] 和 [[Task]] 共同引用：翻译显示名称和选项文字，不翻译条目标题、字段键或选项值。
 
 !! 一个特质标签有一个重要的字段`"schema"`。
 
@@ -26,8 +28,7 @@ title: language/zh-Hans/TraitTag developer - create TraitTag
 
 !! 如果想要自定义表单的话，参照下面的步骤
 
-* 新建一个条目，建议以`$:/TraitTag`为前缀，类似`$:/TraitTag/xxx`，后面接上自定义的英文名，但不这样做也是可以的。
-* 并加上标签`$:/SuperTag/TraitTag`，这是一定要的。
+* 新建条目并添加 `$:/SuperTag/TraitTag` 标签。无论是普通条目还是系统条目，都必须有这个标记；仅有标题前缀不会生效。
 * 添加`schema`字段，这是一定要的，`schema` 字段即表单的规格（Schema）
 ** `schema`字段的内容需要参照以下格式
 

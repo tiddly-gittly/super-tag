@@ -23,6 +23,7 @@ Shared: 修改字段或翻译也会影响：
 Trait: 特质标签：
 Reuse: 复用已有特质标签
 TraitName: 特质标签名称
+DefaultTraitName: {tag}字段
 AutoName: 恢复跟随标签名称
 NameTaken: 名称已占用。添加字段后将另存为：
 KeepNew: 已填写的新字段会保留在独立的特质标签中。

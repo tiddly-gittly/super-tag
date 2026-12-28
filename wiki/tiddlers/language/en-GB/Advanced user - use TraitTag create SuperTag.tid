@@ -1,9 +1,10 @@
 title: language/en-GB/Advanced user - use TraitTag create SuperTag
 
-Some plugins you installed to your wiki will provide TraitTag that can be used to create your own SuperTag. Just add one or more TraitTag on a tiddler, this tiddler will become a SuperTag.
+Tag a tiddler with one or more TraitTags to make it a SuperTag. No additional marker is needed.
 
-* Tag a new tiddler with a TraitTag like `$:/TraitTag/xxx` to make it a SuperTag. Notes tagged with this SuperTag show the summary next to their tags. Click All fields to edit the properties defined by the TraitTag's `schema`.
-** This means that multiple forms can be combined, by adding multiple `$:/TraitTag/xxx` TraitTags to a single tiddler. If one form contains `Name, Gender, Age` and another form contains `Position, Salary`, then by adding both tags you can combine the two forms together into one form, instead of generating two separate forms. Very smart. It is also possible to organize a wide range of different forms.
+* For personal use, choose ordinary titles. Edit a tag such as `Magazine` and choose ''Reuse an existing TraitTag'' → [[Reading progress]] to share the page field with [[Book]].
+* You can also use a plugin's TraitTag such as [[$:/TraitTag/Priority]]. Its system title makes it easy to reference across languages, but the prefix is optional.
+* Multiple TraitTags combine into one form. Switch tabs when editing the SuperTag. Edits to definitions affect all SuperTags that share them, but each SuperTag controls its own pins.
 
 <$whiteboard tiddler="HowToCreateSuperTagDiagram" readonly="yes" />
 
