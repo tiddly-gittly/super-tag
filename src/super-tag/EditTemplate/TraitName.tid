@@ -1,0 +1,45 @@
+title: $:/plugins/linonetwo/super-tag/EditTemplate/TraitName
+
+\whitespace trim
+<%if [<stCreate>match[yes]] %>
+  <label class="st-trait-name">
+    <span><<st-lingo TraitName>></span>
+    <span class="st-trait-input">
+      <span class="st-hint"><$text text="$:/TraitTag/"/></span>
+      <$edit-text field="st-trait-name" default=<<stBase>> placeholder=<<stBase>> class="tc-edit-texteditor st-trait-suffix"/>
+    </span>
+  </label>
+  <%if [all[current]has:field[st-trait-name]] %>
+    <$button class="tc-btn-invisible tc-tiddlylink st-auto-name">
+      <$action-deletefield $field="st-trait-name"/>
+      <<st-lingo AutoName>>
+    </$button>
+  <%endif%>
+  <%if [<stRequested>!match<stTrait>] %>
+    <div class="tc-message-box st-name-conflict" role="status">
+      {{$:/core/images/warning}} <<st-lingo NameTaken>> <$text text=<<stTrait>>/>
+      <%if [<stRequested>tag[$:/SuperTag/TraitTag]!is[draft]has[schema]] -[all[current]tags[]] %>
+        <$button class="tc-btn-invisible tc-tiddlylink st-reuse-match">
+          <$action-listops $field="tags" $subfilter="[<stRequested>]"/>
+          <<st-lingo Reuse>> · <$text text=<<stRequested>>/>
+        </$button>
+        <%if [all[current]has[st-changes]] %><span class="st-hint"><<st-lingo KeepNew>></span><%endif%>
+      <%endif%>
+    </div>
+  <%endif%>
+<%else%>
+  <div class="st-hint st-trait-link"><<st-lingo Trait>> <$link to=<<stTrait>>/></div>
+<%endif%>
+<$let available={{{ [all[shadows+tiddlers]tag[$:/SuperTag/TraitTag]!is[draft]!title<tagTitle>has[schema]] -[all[current]tags[]] +[format:titlelist[]join[ ]] }}}>
+  <%if [<available>!is[blank]] %>
+    <details class="st-reuse">
+      <summary><<st-lingo Reuse>></summary>
+      <$list filter="[enlist<available>]" variable="trait">
+        <$button class="tc-btn-invisible tc-tiddlylink">
+          <$action-listops $field="tags" $subfilter="[<trait>]"/>
+          ＋ <$text text=<<trait>>/>
+        </$button>
+      </$list>
+    </details>
+  <%endif%>
+</$let>

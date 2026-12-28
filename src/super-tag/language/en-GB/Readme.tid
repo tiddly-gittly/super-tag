@@ -10,7 +10,9 @@ title: $:/plugins/linonetwo/super-tag/language/en-GB/Readme
 
 Tiddler references store the selected title. Pins live in the SuperTag's `st-pins` field; changing them never edits a shared TraitTag. For themes without the native tag row, enable the fallback in Control Panel → Settings → SuperTag.
 
-Field definitions live on separate TraitTags. Reuse existing TraitTags and switch tabs to edit each one. Choose ''Edit translations'' to translate labels, descriptions and options. Definitions and translations are shared across all tags using that TraitTag. Cancel discards these changes together.
+Field definitions live on separate TraitTags. A new TraitTag follows the tag title until you customize its name. If the name is taken, the editor shows a unique alternative. You can also reuse an existing TraitTag, open its link, or switch tabs to edit each one.
+
+Use your own language directly for labels and options. For multilingual use, choose ''Advanced settings → Edit translations''. Definitions and translations are shared across all tags using that TraitTag. Cancel discards these changes together.
 
 See following resources to learn how to use:
 

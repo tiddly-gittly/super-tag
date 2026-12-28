@@ -1,7 +1,7 @@
 import { widget as Widget } from '$:/core/modules/widgets/widget.js';
 import type { IChangedTiddlers, Tiddler } from 'tiddlywiki';
 import { currentLanguage, translateSchema, translationPrefix } from '../utils/translateSchema';
-import { type Change, pending } from './draft';
+import { type Change, newTraitName, pending } from './draft';
 import { choices, keyOf, locked, marker, readTemplate, serialize, types, validate } from './template';
 import { button, element, option, translator } from './ui';
 
@@ -14,8 +14,11 @@ function loadTraits(source: Tiddler, direct: boolean) {
   const names = traitNames(source);
   const changes = pending(source);
   const created = changes.find((item) => item.create);
-  if (created) names.push(created.title);
-  if (!names.length) names.push($tw.wiki.generateNewTitle(`$:/TraitTag/${source.getFieldString('draft.title')}`, {}));
+  if (created || !names.length) {
+    const { title } = newTraitName(source);
+    if (created) created.title = title;
+    names.push(title);
+  }
   const pinned = source.getFieldList('st-pins');
   return names.map((title) => {
     const trait = direct ? source : $tw.wiki.getTiddler(title);
@@ -34,13 +37,18 @@ function loadTraits(source: Tiddler, direct: boolean) {
 
 export class Designer extends Widget {
   private names = '';
+  private updateName?: (draft: Tiddler, changes?: IChangedTiddlers) => void;
 
   public refresh(changes: IChangedTiddlers) {
     const title = this.getVariable('currentTiddler');
     const source = $tw.wiki.getTiddler(title);
-    if (!source || !(title in changes) || this.names === JSON.stringify(traitNames(source))) return false;
-    this.refreshSelf();
-    return true;
+    if (!source) return false;
+    if (title in changes && this.names !== JSON.stringify(traitNames(source))) {
+      this.refreshSelf();
+      return true;
+    }
+    this.updateName?.(source, changes);
+    return this.refreshChildren(changes);
   }
 
   public render(parent: HTMLElement, nextSibling: Element | null) {
@@ -51,6 +59,8 @@ export class Designer extends Widget {
     const tag = source?.getFieldString('draft.of') ?? '';
     if (!source || !tag) return;
     const direct = !!source.fields.tags?.includes(marker);
+    this.updateName = undefined;
+    this.children = [];
     this.names = JSON.stringify(traitNames(source));
     const t = translator();
     const root = parent.ownerDocument.createElement('div');
@@ -91,7 +101,30 @@ export class Designer extends Widget {
       element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
     const tabs = element(root, 'div', 'tc-tab-buttons st-tabs');
+    const header = element(root, 'div', 'st-trait-header');
     const panel = element(root, 'div', 'st-trait');
+    const created = traits.find(({ change }) => change.create);
+    let previous = source;
+    this.updateName = (draft, changes) => {
+      // Avoid scanning all drafts for a unique title on every field keystroke.
+      const nameChanged = previous.fields['draft.title'] !== draft.fields['draft.title'] ||
+        previous.fields['st-trait-name'] !== draft.fields['st-trait-name'];
+      previous = draft;
+      if (created && (!changes || nameChanged || Object.keys(changes).some((name) => name !== title))) {
+        const { base, requested, title: resolved } = newTraitName(draft);
+        this.setVariable('stBase', base);
+        this.setVariable('stRequested', requested);
+        if (created.change.title !== resolved) {
+          created.change.title = resolved;
+          if (active === created) panel.dataset.stTrait = resolved;
+          const tab = tabs.children.item(traits.indexOf(created));
+          if (tab) tab.textContent = resolved.replace(/^\$:\/TraitTag\//, '');
+          previewPins();
+        }
+      }
+      this.setVariable('stCreate', active.change.create ? 'yes' : 'no');
+      this.setVariable('stTrait', active.change.title);
+    };
     const updateDraft = (kind: 'schema' | 'pin' | 'translation') => {
       previewPins();
       const current = $tw.wiki.getTiddler(title);
@@ -122,9 +155,12 @@ export class Designer extends Widget {
 
     let language = currentLanguage();
     let translating = false;
-    function draw() {
+    const draw = () => {
+      const advancedOpen = panel.querySelector<HTMLDetailsElement>('.st-advanced')?.open ?? false;
       tabs.replaceChildren();
       panel.replaceChildren();
+      this.updateName?.($tw.wiki.getTiddler(title) ?? source);
+      this.refreshChildren({});
       const { fields, change } = active;
       panel.dataset.stTrait = change.title;
       if (traits.length > 1) {
@@ -140,9 +176,12 @@ export class Designer extends Widget {
         }
       }
       const others = $tw.wiki.getTiddlersWithTag(change.title).filter((name) => name !== tag && !$tw.wiki.getTiddler(name)?.hasField('draft.of'));
-      if (!direct && traits.length === 1) element(panel, 'div', 'st-hint', `${t(change.create ? 'CreateTrait' : 'Trait')} ${change.title}`);
       if (others.length) element(panel, 'div', 'st-shared', `${t('Shared')} ${others.join(' · ')}`);
-      const controls = element(panel, 'div', 'st-languages');
+      const advanced = element(panel, 'details', 'st-advanced');
+      advanced.open = advancedOpen || translating;
+      element(advanced, 'summary', '', t('Advanced'));
+      const controls = element(translating ? panel : advanced, 'div', 'st-languages');
+      advanced.hidden = translating || !fields.length;
       button(controls, translating ? t('Definition') : t('Translate'), () => {
         if (error.textContent) return;
         if (!translating && fields.some((field) => !keyOf(field))) {
@@ -219,6 +258,7 @@ export class Designer extends Widget {
         panel.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
       }, 'tc-btn-invisible tc-tiddlylink st-add');
       if (!direct) element(panel, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
+      panel.appendChild(advanced);
       fields.forEach((field, index) => {
         const row = element(rows, 'div', 'st-row');
         const name = element(row, 'input', 'tc-edit-texteditor st-name');
@@ -284,7 +324,14 @@ export class Designer extends Widget {
         };
       });
       previewPins();
-    }
+    };
     draw();
+    if (!direct) {
+      this.makeChildWidgets([{
+        type: 'transclude',
+        attributes: { tiddler: { type: 'string', value: '$:/plugins/linonetwo/super-tag/EditTemplate/TraitName' } },
+      }]);
+      this.renderChildren(header, null);
+    }
   }
 }

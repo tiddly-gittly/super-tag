@@ -17,18 +17,29 @@ export function pending(draft: Tiddler): Change[] {
   return data;
 }
 
+// The edit-text default follows draft.title until the user supplies a suffix.
+// Resolve again on save: another draft or plugin may have taken the title.
+export function newTraitName(draft: Tiddler) {
+  const base = draft.getFieldString('draft.title').trim();
+  const name = draft.hasField('st-trait-name') ? draft.getFieldString('st-trait-name').trim() : base;
+  const requested = `$:/TraitTag/${name || base}`;
+  return { base, requested, title: $tw.wiki.generateNewTitle(requested, {}) };
+}
+
 // th-saving-tiddler runs after TW confirms a rename, but before it writes the
 // original. The change set lives only on the draft; native cancel discards it.
 export function saveChanges(saved: Tiddler, draft?: Tiddler) {
-  if (!draft?.hasField('draft.of') || !draft.hasField('st-changes')) return saved;
+  if (!draft?.hasField('draft.of') || (!draft.hasField('st-changes') && !draft.hasField('st-trait-name'))) return saved;
   const wiki = $tw.wiki;
-  const clean = new $tw.Tiddler(saved, { 'st-changes': undefined });
+  const clean = new $tw.Tiddler(saved, { 'st-changes': undefined, 'st-trait-name': undefined });
+  if (!draft.hasField('st-changes')) return clean;
   const writes: Tiddler[] = [];
   const remove: string[] = [];
   const tags = [...(saved.fields.tags ?? [])];
   try {
     for (const change of pending(draft)) {
-      const { title, before, schema, create, translations } = change;
+      const { before, schema, create, translations } = change;
+      const title = create ? newTraitName(draft).title : change.title;
       const direct = tags.includes(marker) && title === draft.getFieldString('draft.of');
       const source = wiki.getTiddler(title);
       if (create) {

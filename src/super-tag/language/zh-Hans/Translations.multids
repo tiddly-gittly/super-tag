@@ -22,7 +22,11 @@ Hint: 改名或移除字段不会删除笔记中已有的值。建议常显 1–
 Shared: 修改字段或翻译也会影响：
 Trait: 特质标签：
 Reuse: 复用已有特质标签
-CreateTrait: 添加字段后将创建特质标签：
+TraitName: 特质标签名称
+AutoName: 恢复跟随标签名称
+NameTaken: 名称已占用。添加字段后将另存为：
+KeepNew: 已填写的新字段会保留在独立的特质标签中。
+Advanced: 高级设置
 Definition: 返回字段设计
 Translate: 编辑翻译
 Language: 语言代码

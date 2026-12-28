@@ -22,7 +22,11 @@ Hint: Renaming or removing a field keeps existing values. We recommend pinning 1
 Shared: Changes to fields and translations also affect:
 Trait: TraitTag:
 Reuse: Reuse an existing TraitTag
-CreateTrait: Adding fields will create this TraitTag:
+TraitName: TraitTag name
+AutoName: Use tag name again
+NameTaken: Name in use. New fields will be saved separately as:
+KeepNew: Fields already entered will stay in a separate TraitTag.
+Advanced: Advanced settings
 Definition: Back to fields
 Translate: Edit translations
 Language: Language code
