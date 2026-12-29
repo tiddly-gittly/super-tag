@@ -1,0 +1,4 @@
+title: $:/plugins/linonetwo/super-tag/changelog
+caption: <<supertag-lingo Changes>>
+
+<$transclude $tiddler={{{ [[$:/language]get[text]get[name]addprefix[$:/plugins/linonetwo/super-tag/language/]addsuffix[/ChangeNote]has[text]else[$:/plugins/linonetwo/super-tag/language/en-GB/ChangeNote]] }}} $mode="block"/>

@@ -1,6 +1,7 @@
 title: $:/plugins/linonetwo/super-tag/language/en-GB/
 
 Name: SuperTag
+Changes: Changelog
 Description: Auto generate input form on a tiddler by simply adding a SuperTag to it. Create a SuperTag by compositing existing TraitTags.
 BelowTags: Place the summary below tags (for themes without the standard tag row)
 Design: Design fields

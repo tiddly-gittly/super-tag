@@ -1,0 +1,12 @@
+title: $:/plugins/linonetwo/super-tag/language/en-GB/ChangeNote
+
+!! 0.5.0 — Design fields on a tag
+
+''Requires TiddlyWiki 5.3.8 or later.'' Existing flat TraitTag schemas and note values need no migration. JSON Editor and Spectre have been removed. Nested data, protected fields and unknown formats are read-only. Full JSON Schema validation is not provided.
+
+* Edit a tag such as ''Book'' and use ''Design fields'' to create or reuse [[TraitTags|$:/plugins/linonetwo/super-tag/docs/TraitTag]] without writing JSON. Translate labels, descriptions and options in ''Advanced settings''.
+* Pin fields beside the tags. Use ''All fields'' to edit the rest, including searchable tiddler references.
+* Embedded forms follow the note's draft. The story editor keeps the draft open if shared field edits conflict.
+* Plugins can register `supertag-field` modules for validators, editors and summaries. Themes can target `.supertag-*` classes.
+
+[[Release notes and download|https://github.com/tiddly-gittly/super-tag/releases/tag/v0.5.0]]

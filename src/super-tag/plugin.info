@@ -4,6 +4,6 @@
   "description": "Auto generate input form on a tiddler by simply adding a SuperTag to it. Create a SuperTag by compositing existing TraitTags.",
   "core-version": ">=5.3.8",
   "plugin-type": "plugin",
-  "version": "0.4.4",
-  "list": "readme tree"
+  "version": "0.5.0",
+  "list": "readme changelog tree"
 }

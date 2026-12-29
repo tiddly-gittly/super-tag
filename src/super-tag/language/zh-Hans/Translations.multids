@@ -1,6 +1,7 @@
 title: $:/plugins/linonetwo/super-tag/language/zh-Hans/
 
 Name: 超级标签
+Changes: 更新记录
 Description: 给笔记添加超级标签即可显示字段表单。多个超级标签可以复用同一组特质标签。
 BelowTags: 将摘要放在标签下一行（自定义主题没有原生标签栏时使用）
 Design: 设计字段
