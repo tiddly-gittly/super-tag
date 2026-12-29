@@ -1,8 +1,8 @@
 title: $:/plugins/linonetwo/super-tag/language/en-GB/Readme
 
-! <<st-lingo Name>>
+! <<supertag-lingo Name>>
 
-<<st-lingo DesignHint>>
+<<supertag-lingo DesignHint>>
 
 # Add the tag ''Book'' to a note and save. Open the Book tiddler and click Edit.
 # Add a ''Status'' field, choose ''Single select'', enter `Wishlist, Reading, Finished` and pin it. Add another field for the author.

@@ -1,0 +1,5 @@
+title: $:/plugins/linonetwo/super-tag/EditTemplate/GuardFilter
+tags: $:/tags/StoryTiddlerTemplateFilter
+list-before: $:/config/StoryTiddlerTemplateFilters/draft
+
+[is[draft]has[st-changes]] [is[draft]get[draft.of]!is[system]tagging[]limit[1]] [is[draft]tag[$:/SuperTag/TraitTag]] [is[draft]tags[]tag[$:/SuperTag/TraitTag]] +[limit[1]then[$:/plugins/linonetwo/super-tag/EditTemplate/Guard]]

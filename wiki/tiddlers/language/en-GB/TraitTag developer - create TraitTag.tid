@@ -52,19 +52,11 @@ See links above to learn how to write them. You can also learn from some existed
 }
 ```
 
-It starts with a bracket and contains type and properties and required. type indicates that it is the content of an object, properties is the name of a field and the corresponding field value, and required is required. However, the form will only be displayed below if the field content is determined when the new tiddler is created. If you explicitly add the field tmo_taskState and its value New to the action-createtiddler in the code below, the form will be displayed automatically.
+Add the SuperTag to a note and save it. ''All fields'' shows even empty properties. `required` is preserved as metadata; it does not prevent saving a note.
 
-```
-<$button>
-    <$action-createtiddler
-      tags={{{ [{$:/plugins/linonetwo/intention-tower-knowledge-graph/Config/task-tag}addsuffix[ ]addsuffix<currentTiddler>] }}}
-      tmo_taskState="New"
-    >
-      <$action-sendmessage $message="tm-edit-tiddler" $param=<<createTiddler-title>>/>
-    </$action-createtiddler>
-    {{$:/plugins/linonetwo/intention-tower-knowledge-graph/Images/Task}} 新任务
-  </$button>
-```
+!!! Custom formats
+
+Use a JavaScript tiddler with `module-type: supertag-field` to register a format, for example `{"type":"string","format":"reading.rating"}`. A module can validate a standard input or provide WikiText templates for editing and displaying the value. See [[book code and star rating examples|https://github.com/tiddly-gittly/super-tag/tree/master/examples/fields]].
 
 The value in properties is of the form `"completed": {"type": "boolean"},` with the field name enclosed in inverted commas, followed by a colon and then brackets with the type property written inside, which is a boolean value in the code above and will be displayed in the form as true or false. string, number and so on. This is followed by a comma in English, if it is the last one you don't need to write a comma again. If the option is a string type and then the value is an array available, then enum can be used, followed by a bracket and the value enclosed in English inverted commas.
 

@@ -51,19 +51,11 @@ title: language/zh-Hans/TraitTag developer - create TraitTag
 }
 ```
 
-开头是一个花括号，里面有type和properties和required三个内容。type表明这是一个object对象内容。properties则是一些字段名称和对应的字段值。required是需要填写的。但只有新建条目时，同时确定了字段内容，才会在下面显示表单。类似下面代码里action-createtiddler中明确添加字段tmo_taskState和其值New，就会自动显示出表单来了。
+给笔记加上超级标签并保存，即使没有预填任何值，也能展开「全部字段」。`required` 作为规格的一部分保留，不阻止保存笔记。
 
-```
-<$button>
-  <$action-createtiddler
-    tags={{{ [{$:/plugins/linonetwo/intention-tower-knowledge-graph/Config/task-tag}addsuffix[ ]addsuffix<currentTiddler>] }}}
-    tmo_taskState="New"
-  >
-    <$action-sendmessage $message="tm-edit-tiddler" $param=<<createTiddler-title>>/>
-  </$action-createtiddler>
-  {{$:/plugins/linonetwo/intention-tower-knowledge-graph/Images/Task}} 新任务
-</$button>
-```
+!!! 自定义格式
+
+用 `module-type: supertag-field` 的 JavaScript 条目注册新格式，例如 `{"type":"string","format":"reading.rating"}`。模块可以为标准输入框提供校验函数，也可以提供编辑和摘要的 WikiText 模板。参见[[图书编号和星级评分示例|https://github.com/tiddly-gittly/super-tag/tree/master/examples/fields]]。
 
 properties里的值是`"completed": {"type": "boolean"},`的形式，字段名称用英文引号括起来，接着是一个英文冒号，然后是花括号，里面有写type属性，上面代码里是一个布尔值，显示在表单中的就会是true或false。常见的type值还有string字符串，number数字等。后面接一个英文的逗号，如果是最后一个就不用再写逗号了。如果选项是字符串类型，然后值是数组可供选择，那么可以采用enum，后面接一个中括号，值用英文引号括起来。
 

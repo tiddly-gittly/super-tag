@@ -1,11 +1,11 @@
 title: $:/plugins/linonetwo/super-tag/Card
 
 \whitespace trim
-\define st-clean() <$list filter="[<stNote>!has<key>]" variable="empty"><$action-deletefield $tiddler=<<stNote>> $field=<<key>>/></$list>
+\define supertag-clean() <$list filter="[<supertagNote>!has<key>]" variable="empty"><$action-deletefield $tiddler=<<supertagNote>> $field=<<key>>/></$list>
 
-\procedure st-select(classes:"st-control st-value")
-<$select tiddler=<<stNote>> field=<<key>> default="" class=<<classes>> tooltip=<<label>> actions=<<st-clean>>>
-  <option value=""><<st-lingo Empty>></option>
+\procedure supertag-select(classes:"supertag-control supertag-value")
+<$select tiddler=<<supertagNote>> field=<<key>> default="" class=<<classes>> tooltip=<<label>> actions=<<supertag-clean>>>
+  <option value=""><<supertag-lingo Empty>></option>
   <$list filter="[<choices>jsonindexes[]]" variable="index">
     <option value={{{ [<choices>jsonget<index>,[value]] }}}><$text text={{{ [<choices>jsonget<index>,[label]] }}}/></option>
   </$list>
@@ -15,25 +15,25 @@ title: $:/plugins/linonetwo/super-tag/Card
 </$select>
 \end
 
-\procedure st-reference()
+\procedure supertag-reference()
 <$let searchRoot=<<qualify "$:/temp/SuperTag/search">> searchState={{{ [<searchRoot>addsuffix[/]addsuffix<key>] }}}>
-  <span class="st-reference">
+  <span class="supertag-reference">
     <$list filter="[<raw>!match[]]" variable="ref">
-      <span class="st-target">
-        <$link to=<<ref>> class="st-value"><$text text=<<ref>>/></$link>
-        <$button class="tc-btn-invisible st-clear" tooltip=<<clearLabel>> aria-label=<<clearLabel>>>
-          <$action-deletefield $tiddler=<<stNote>> $field=<<key>>/>×
+      <span class="supertag-target">
+        <$link to=<<ref>> class="supertag-value"><$text text=<<ref>>/></$link>
+        <$button class="tc-btn-invisible supertag-clear" tooltip=<<clearLabel>> aria-label=<<clearLabel>>>
+          <$action-deletefield $tiddler=<<supertagNote>> $field=<<key>>/>×
         </$button>
       </span>
     </$list>
-    <label><span class="st-sr"><$text text=<<label>>/></span>
-      <$edit-text tag="input" tiddler=<<searchState>> class="tc-edit-texteditor st-control st-query" placeholder=<<searchLabel>> autoComplete="off"/>
+    <label><span class="supertag-sr"><$text text=<<label>>/></span>
+      <$edit-text tag="input" tiddler=<<searchState>> class="tc-edit-texteditor supertag-control supertag-query" placeholder=<<searchLabel>> autoComplete="off"/>
     </label>
     <$list filter="[<searchState>get[text]trim[]!match[]]" variable="query">
-      <span class="st-results">
-        <$list filter="[all[tiddlers]!is[system]!is[draft]search:title:literal<query>limit[8]]" variable="candidate" emptyMessage="<<st-lingo NoMatches>>">
-          <$button class="st-result">
-            <$action-setfield $tiddler=<<stNote>> $field=<<key>> $value=<<candidate>>/>
+      <span class="supertag-results">
+        <$list filter="[all[tiddlers]!is[system]!is[draft]search:title:literal<query>limit[8]]" variable="candidate" emptyMessage="<<supertag-lingo NoMatches>>">
+          <$button class="supertag-result">
+            <$action-setfield $tiddler=<<supertagNote>> $field=<<key>> $value=<<candidate>>/>
             <$action-deletetiddler $tiddler=<<searchState>>/>
             <$text text=<<candidate>>/>
           </$button>
@@ -44,69 +44,75 @@ title: $:/plugins/linonetwo/super-tag/Card
 </$let>
 \end
 
-\procedure st-control()
+\procedure supertag-control()
 <%if [<kind>match[boolean]] %>
-  <$checkbox class="st-control st-value" tiddler=<<stNote>> field=<<key>> checked="true" unchecked="false"><$text text=<<label>>/></$checkbox>
+  <$checkbox class="supertag-control supertag-value" tiddler=<<supertagNote>> field=<<key>> checked="true" unchecked="false"><$text text=<<label>>/></$checkbox>
 <%elseif [<kind>match[tiddler]] %>
-  <<st-reference>>
+  <<supertag-reference>>
 <%elseif [<kind>match[readonly]] %>
-  <span class="st-readonly"><$text text=<<raw>>/> · <<st-lingo ReadOnly>></span>
+  <span class="supertag-readonly"><$text text=<<raw>>/> · <<supertag-lingo ReadOnly>></span>
 <%elseif [<kind>match[select]] %>
-  <<st-select "tc-edit-texteditor st-control">>
-<%elseif [<kind>match[validated]] %>
-  <$supertag-validated tiddler=<<stNote>> field=<<key>> schema={{{ [<item>jsonextract[schema]] }}}/>
+  <<supertag-select "tc-edit-texteditor supertag-control">>
+<%elseif [<editor>!match[]] %>
+  <$transclude $tiddler=<<editor>>><span class="supertag-readonly"><$text text=<<raw>>/> · <<supertag-lingo ReadOnly>></span></$transclude>
+<%elseif [<item>jsonget[validated]match[yes]] %>
+  <$supertag-validated tiddler=<<supertagNote>> field=<<key>> schema=<<supertagSchema>>/>
 <%else%>
-  <$edit-text tiddler=<<stNote>> field=<<key>> tag={{{ [<kind>match[textarea]else[input]] }}} type=<<kind>> class="tc-edit-texteditor st-control" placeholder=<<emptyLabel>> inputActions=<<st-clean>>/>
+  <$edit-text tiddler=<<supertagNote>> field=<<key>> tag={{{ [<kind>match[textarea]else[input]] }}} type=<<kind>> class="tc-edit-texteditor supertag-control" placeholder=<<emptyLabel>> inputActions=<<supertag-clean>>/>
 <%endif%>
 \end
 
-\procedure st-chip()
-<span class="st-chip" data-st-field=<<key>> data-st-kind=<<kind>>>
-<%if [<kind>match[select]] %>
-  <label class="st-quick"><span class="st-label"><$text text=<<label>>/></span>
-    <<st-select>>
+\procedure supertag-chip()
+<span class="supertag-chip" data-supertag-field=<<key>> data-supertag-kind=<<kind>>>
+<%if [<summary>!match[]] %>
+  <$transclude $tiddler=<<summary>>><$text text=<<raw>>/></$transclude>
+<%elseif [<kind>match[select]] %>
+  <label class="supertag-quick"><span class="supertag-label"><$text text=<<label>>/></span>
+    <<supertag-select>>
   </label>
 <%elseif [<kind>match[boolean]] %>
-  <<st-control>>
+  <<supertag-control>>
 <%elseif [<kind>match[tiddler]] :filter[<raw>!match[]] %>
-  <span class="st-label"><$text text=<<label>>/></span><$link to=<<raw>> class="st-value"><$text text=<<raw>>/></$link>
+  <span class="supertag-label"><$text text=<<label>>/></span><$link to=<<raw>> class="supertag-value"><$text text=<<raw>>/></$link>
 <%else%>
-  <$button class="tc-btn-invisible st-open" set=<<panelState>> setTo="open">
-    <span class="st-label"><$text text=<<label>>/></span><span class="st-value"><$text text={{{ [<raw>else<emptyLabel>] }}}/></span>
+  <$button class="tc-btn-invisible supertag-open" set=<<panelState>> setTo="open">
+    <span class="supertag-label"><$text text=<<label>>/></span><span class="supertag-value"><$text text={{{ [<raw>else<emptyLabel>] }}}/></span>
   </$button>
 <%endif%>
 </span>
 \end
 
-\procedure st-field(mode)
-<$let item={{{ [<stFields>jsonextract<key>] }}} kind={{{ [<item>jsonget[kind]] }}} choices={{{ [<item>jsonextract[choices]] }}} label={{{ [<item>jsonget[label]] }}} raw={{{ [<stNote>get<key>] }}}>
+\procedure supertag-field(mode)
+<$let item={{{ [<supertagFields>jsonextract<key>] }}} kind={{{ [<item>jsonget[kind]] }}} choices={{{ [<item>jsonextract[choices]] }}} label={{{ [<item>jsonget[label]] }}} raw={{{ [<supertagNote>get<key>] }}}>
+  <$let editor={{{ [<item>jsonget[editor]] }}} summary={{{ [<item>jsonget[summary]] }}} supertagSchema={{{ [<item>jsonextract[schema]] }}}>
   <%if [<mode>match[chip]] %>
-    <<st-chip>>
+    <<supertag-chip>>
   <%elseif [<kind>match[boolean]] %>
-    <span class="st-property st-check" data-st-field=<<key>> data-st-kind=<<kind>>><<st-control>></span>
-  <%elseif [<kind>match[tiddler]] %>
-    <span class="st-property" data-st-field=<<key>> data-st-kind=<<kind>>><span class="st-label"><$text text=<<label>>/></span><<st-control>></span>
+    <span class="supertag-property supertag-check" data-supertag-field=<<key>> data-supertag-kind=<<kind>>><<supertag-control>></span>
+  <%elseif [<kind>match[tiddler]] [<editor>!match[]] %>
+    <span class="supertag-property" data-supertag-field=<<key>> data-supertag-kind=<<kind>>><span class="supertag-label"><$text text=<<label>>/></span><<supertag-control>></span>
   <%else%>
-    <label class="st-property" data-st-field=<<key>> data-st-kind=<<kind>>><span class="st-label" title={{{ [<item>jsonget[description]] }}}><$text text=<<label>>/></span><<st-control>></label>
+    <label class="supertag-property" data-supertag-field=<<key>> data-supertag-kind=<<kind>>><span class="supertag-label" title={{{ [<item>jsonget[description]] }}}><$text text=<<label>>/></span><<supertag-control>></label>
   <%endif%>
+  </$let>
 </$let>
 \end
 
-\procedure st-panel()
-<span class="st-panel">
-  <$list filter="[<stGroups>jsonindexes[]]" variable="group">
-    <$let tagName={{{ [<stGroups>jsonget<group>,[tag]] }}}>
-      <span class="st-group" data-st-tag=<<tagName>>>
+\procedure supertag-panel()
+<span class="supertag-panel">
+  <$list filter="[<supertagGroups>jsonindexes[]]" variable="group">
+    <$let tagName={{{ [<supertagGroups>jsonget<group>,[tag]] }}}>
+      <span class="supertag-group" data-supertag-tag=<<tagName>>>
         <$list filter="[<tagName>!match[]]" variable="name">
-          <span class="st-group-name"><span class="st-group-title"><$text text=<<name>>/></span>
-            <$list filter="[<stCompact>match[yes]] :filter[<name>!is[system]]" variable="editable">
-              <$button class="st-design" message="tm-edit-tiddler" param=<<name>>>
-                <<st-lingo Design>>
+          <span class="supertag-group-name"><span class="supertag-group-title"><$text text=<<name>>/></span>
+            <$list filter="[<supertagCompact>match[yes]] :filter[<name>!is[system]]" variable="editable">
+              <$button class="supertag-design" message="tm-edit-tiddler" param=<<name>>>
+                <<supertag-lingo Design>>
               </$button>
             </$list>
           </span>
         </$list>
-        <$list filter="[<stGroups>jsonget<group>,[keys]]" variable="key"><<st-field row>></$list>
+        <$list filter="[<supertagGroups>jsonget<group>,[keys]]" variable="key"><<supertag-field row>></$list>
       </span>
     </$let>
   </$list>
@@ -114,22 +120,19 @@ title: $:/plugins/linonetwo/super-tag/Card
 \end
 
 <$let panelState=<<qualify "$:/state/SuperTag/fields">>>
-  <span class="st-ui st-card">
-    <%if [<stCompact>match[yes]] %>
-      <$reveal type="nomatch" stateTitle=<<panelState>> text="open" tag="span" class="st-summary">
-        <%if [<stAuto>match[yes]] %>
-          <$list filter="[<stFields>jsonindexes[]] :filter[<stNote>has<currentTiddler>] +[limit[2]]" variable="key"><<st-field chip>></$list>
-        <%else%>
-          <$list filter="[<stPins>jsonget[]]" variable="key"><<st-field chip>></$list>
-        <%endif%>
-        <$button class="tc-btn-invisible st-toggle st-all" set=<<panelState>> setTo="open" aria-expanded="false"><<st-lingo Fields>><span class="st-count"><$text text={{{ [<stFields>jsonindexes[]count[]] }}}/></span><span class="tc-icon-wrapper st-chevron">{{$:/core/images/chevron-down}}</span></$button>
+  <span class="supertag-ui supertag-card">
+    <%if [<supertagCompact>match[yes]] %>
+      <$reveal type="nomatch" stateTitle=<<panelState>> text="open" tag="span" class="supertag-summary">
+        <$list filter="[<supertagPins>jsonget[]]" variable="key"><<supertag-field chip>></$list>
+        <$list filter="[<supertagAuto>jsonget[]] :filter[<supertagNote>has<currentTiddler>] +[limit[2]]" variable="key"><<supertag-field chip>></$list>
+        <$button class="tc-btn-invisible supertag-toggle supertag-all" set=<<panelState>> setTo="open" aria-expanded="false"><<supertag-lingo Fields>><span class="supertag-count"><$text text={{{ [<supertagFields>jsonindexes[]count[]] }}}/></span><span class="tc-icon-wrapper supertag-chevron">{{$:/core/images/chevron-down}}</span></$button>
       </$reveal>
-      <$reveal type="match" stateTitle=<<panelState>> text="open" tag="span" class="st-expanded">
-        <$button class="tc-btn-invisible st-toggle st-collapse" set=<<panelState>> setTo="" aria-expanded="true"><<st-lingo Collapse>><span class="tc-icon-wrapper st-chevron">{{$:/core/images/chevron-up}}</span></$button>
-        <<st-panel>>
+      <$reveal type="match" stateTitle=<<panelState>> text="open" tag="span" class="supertag-expanded">
+        <$button class="tc-btn-invisible supertag-toggle supertag-collapse" set=<<panelState>> setTo="" aria-expanded="true"><<supertag-lingo Collapse>><span class="tc-icon-wrapper supertag-chevron">{{$:/core/images/chevron-up}}</span></$button>
+        <<supertag-panel>>
       </$reveal>
     <%else%>
-      <<st-panel>>
+      <<supertag-panel>>
     <%endif%>
   </span>
 </$let>

@@ -1,8 +1,8 @@
 title: $:/plugins/linonetwo/super-tag/language/zh-Hans/Readme
 
-! <<st-lingo Name>>
+! <<supertag-lingo Name>>
 
-<<st-lingo DesignHint>>
+<<supertag-lingo DesignHint>>
 
 # 在笔记上添加「书籍」标签并保存。打开「书籍」条目，点击铅笔编辑。
 # 新建「状态」，选「单选」，输入「想读，在读，已读」，勾选「卡头常显」。再添加「作者」等字段。

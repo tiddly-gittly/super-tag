@@ -3,8 +3,8 @@ tags: $:/tags/Stylesheet
 type: text/css
 
 /* Layout only. The active theme owns the appearance of every control. */
-.st-ui { overflow-wrap: anywhere; }
-.st-chip, .st-quick, .st-open, .st-toggle, .st-target, .st-pin, .st-tools, .st-example {
+.supertag-ui { overflow-wrap: anywhere; }
+.supertag-chip, .supertag-quick, .supertag-open, .supertag-toggle, .supertag-target, .supertag-pin, .supertag-tools, .supertag-example {
   display: inline-flex;
   align-items: center;
   gap: .35em;
@@ -13,49 +13,49 @@ type: text/css
   box-sizing: border-box;
   vertical-align: middle;
 }
-.st-chip { margin-block: .125em; margin-inline-end: .5em; }
-.st-chip :is(.st-label, span.st-value, a.st-value) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(13em, 36vw); }
-.st-quick .st-control { max-width: min(15em, 50vw); }
-.st-panel, .st-group, .st-results { display: grid; gap: .3em; }
-.st-results { justify-items: start; }
-.st-result { text-align: start; }
-.st-panel, .st-template { margin-block: .75em; }
-.st-group-name, .st-languages, .st-preview, .st-advanced, .st-reuse {
+.supertag-chip { margin-block: .125em; margin-inline-end: .5em; }
+.supertag-chip :is(.supertag-label, span.supertag-value, a.supertag-value) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: min(13em, 36vw); }
+.supertag-quick .supertag-control { max-width: min(15em, 50vw); }
+.supertag-panel, .supertag-group, .supertag-results { display: grid; gap: .3em; }
+.supertag-results { justify-items: start; }
+.supertag-result { text-align: start; }
+.supertag-panel, .supertag-template { margin-block: .75em; }
+.supertag-group-name, .supertag-languages, .supertag-preview, .supertag-advanced, .supertag-reuse {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .5em;
 }
-.st-group-name { justify-content: space-between; }
-.st-languages, .st-tabs:not(:empty), .st-translations { margin-block: .5em; }
-.st-languages .st-locale { flex: 0 1 9em; min-width: 0; max-width: 100%; }
-.st-designer button:not(:disabled), .st-design, .st-result { cursor: pointer; }
-.st-reuse .st-hint { width: 100%; }
-.st-reuse button, .st-auto-name { max-width: 100%; overflow-wrap: anywhere; }
-.st-advanced .st-translation-trait { min-width: 0; flex: 0 1 20em; }
-.st-trait-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .5em; }
-.st-trait-input { flex: 1 1 19em; min-width: 0; }
-.st-name-conflict .st-reuse-match { display: block; }
-.st-advanced, .st-reuse { margin-block-start: .5em; }
-.st-tabs button { max-width: 100%; overflow-wrap: anywhere; }
-.st-translations label { display: grid; grid-template-columns: minmax(5em, 30%) minmax(0, 1fr); gap: .5em; align-items: center; margin-block: .25em; }
-.st-translation { min-width: 0; }
-.st-property { display: grid; grid-template-columns: minmax(4em, 25%) minmax(0, 1fr); align-items: center; gap: .5em; }
-.st-check { display: flex; }
-.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.st-template, .st-control, .st-reference, .st-name, .st-options, .st-type { min-width: 0; }
-.st-designer { container-type: inline-size; }
-.st-row {
+.supertag-group-name { justify-content: space-between; }
+.supertag-languages, .supertag-tabs:not(:empty), .supertag-translations { margin-block: .5em; }
+.supertag-languages .supertag-locale { flex: 0 1 9em; min-width: 0; max-width: 100%; }
+.supertag-designer button:not(:disabled), .supertag-design, .supertag-result { cursor: pointer; }
+.supertag-reuse .supertag-hint { width: 100%; }
+.supertag-reuse button, .supertag-auto-name { max-width: 100%; overflow-wrap: anywhere; }
+.supertag-advanced .supertag-translation-trait { min-width: 0; flex: 0 1 20em; }
+.supertag-trait-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin-block: .5em; }
+.supertag-trait-input { flex: 1 1 19em; min-width: 0; }
+.supertag-name-conflict .supertag-reuse-match { display: block; }
+.supertag-advanced, .supertag-reuse { margin-block-start: .5em; }
+.supertag-tabs button { max-width: 100%; overflow-wrap: anywhere; }
+.supertag-translations label { display: grid; grid-template-columns: minmax(5em, 30%) minmax(0, 1fr); gap: .5em; align-items: center; margin-block: .25em; }
+.supertag-translation { min-width: 0; }
+.supertag-property { display: grid; grid-template-columns: minmax(4em, 25%) minmax(0, 1fr); align-items: center; gap: .5em; }
+.supertag-check { display: flex; }
+.supertag-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.supertag-template, .supertag-control, .supertag-reference, .supertag-name, .supertag-options, .supertag-type { min-width: 0; }
+.supertag-designer { container-type: inline-size; }
+.supertag-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(6em, .7fr) auto auto;
   align-items: center;
   gap: .5em;
   margin-block: .5em;
 }
-.st-options { grid-column: 1 / -1; }
-.st-tools { justify-self: end; }
-.st-tools > :where(.st-up,.st-down,.st-remove) { min-width: 1.85em; min-height: 1.85em; }
+.supertag-options { grid-column: 1 / -1; }
+.supertag-tools { justify-self: end; }
+.supertag-tools > :where(.supertag-up,.supertag-down,.supertag-remove) { min-width: 1.85em; min-height: 1.85em; }
 @container (max-width: 30em) {
-  .st-row { grid-template-columns: minmax(0, 1fr) minmax(6em, 1fr); }
-  .st-tools { flex-wrap: wrap; }
+  .supertag-row { grid-template-columns: minmax(0, 1fr) minmax(6em, 1fr); }
+  .supertag-tools { flex-wrap: wrap; }
 }

@@ -1,0 +1,4 @@
+title: $:/examples/reading/RatingSummary
+
+<span class="supertag-label"><$text text=<<label>>/></span>
+<span class="supertag-value"><$text text={{{ [<raw>else[–]] }}}/> ★</span>

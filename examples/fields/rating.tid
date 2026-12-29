@@ -1,0 +1,8 @@
+title: $:/examples/reading/rating.js
+type: application/javascript
+module-type: supertag-field
+
+exports.name = "reading.rating";
+exports.label = language => language === "zh-Hans" ? "星级" : "Star rating";
+exports.editor = "$:/examples/reading/RatingEditor";
+exports.summary = "$:/examples/reading/RatingSummary";

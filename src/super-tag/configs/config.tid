@@ -1,7 +1,7 @@
 title: $:/plugins/linonetwo/super-tag/config
 tags: $:/tags/ControlPanel/SettingsTab
-caption: <<st-lingo Name>>
+caption: <<supertag-lingo Name>>
 
-<<st-lingo DesignHint>>
+<<supertag-lingo DesignHint>>
 
-<$checkbox tiddler="$:/config/SuperTag/BelowTags" checked="yes" unchecked="no"><<st-lingo BelowTags>></$checkbox>
+<$checkbox tiddler="$:/config/SuperTag/BelowTags" checked="yes" unchecked="no"><<supertag-lingo BelowTags>></$checkbox>

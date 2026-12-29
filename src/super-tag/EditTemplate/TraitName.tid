@@ -1,44 +1,44 @@
 title: $:/plugins/linonetwo/super-tag/EditTemplate/TraitName
 
 \whitespace trim
-\procedure st-trait-help()
-<$link class="st-trait-help" to="$:/plugins/linonetwo/super-tag/docs/TraitTag"><<st-lingo Trait>></$link>
+\procedure supertag-trait-help()
+<$link class="supertag-trait-help" to="$:/plugins/linonetwo/super-tag/docs/TraitTag"><<supertag-lingo Trait>></$link>
 \end
-<%if [<stPage>match[reuse]] %>
-  <div class="st-reuse">
-    <div class="st-hint"><<st-lingo ReuseHint>></div>
-    <$list filter="[all[shadows+tiddlers]tag[$:/SuperTag/TraitTag]!is[draft]!title<tagTitle>has[schema]] -[all[current]tags[]]" variable="trait" emptyMessage="<<st-lingo NoTraits>>">
-      <$button class="st-use">
+<%if [<supertagPage>match[reuse]] %>
+  <div class="supertag-reuse">
+    <div class="supertag-hint"><<supertag-lingo ReuseHint>></div>
+    <$list filter="[all[shadows+tiddlers]tag[$:/SuperTag/TraitTag]!is[draft]!title<tagTitle>has[schema]] -[all[current]tags[]]" variable="trait" emptyMessage="<<supertag-lingo NoTraits>>">
+      <$button class="supertag-use">
         <$action-listops $field="tags" $subfilter="[<trait>]"/>
         ＋ <$text text=<<trait>>/>
       </$button>
     </$list>
   </div>
-<%elseif [<stPage>match[fields]] %>
-<%if [<stCreate>match[yes]] %>
-  <label class="st-trait-name">
-    <span><<st-trait-help>><<st-lingo NamePart>></span>
-    <$edit-text field="st-trait-name" default=<<stBase>> placeholder=<<stBase>> class="tc-edit-texteditor st-trait-input"/>
+<%elseif [<supertagPage>match[fields]] %>
+<%if [<supertagCreate>match[yes]] %>
+  <label class="supertag-trait-name">
+    <span><<supertag-trait-help>><<supertag-lingo NamePart>></span>
+    <$edit-text field="st-trait-name" default=<<supertagBase>> placeholder=<<supertagBase>> class="tc-edit-texteditor supertag-trait-input"/>
   </label>
   <%if [all[current]has:field[st-trait-name]] %>
-    <$button class="st-auto-name">
+    <$button class="supertag-auto-name">
       <$action-deletefield $field="st-trait-name"/>
-      <<st-lingo AutoName>>&#32;“<$text text=<<stBase>>/>”
+      <<supertag-lingo AutoName>>&#32;“<$text text=<<supertagBase>>/>”
     </$button>
   <%endif%>
-  <%if [<stRequested>!match<stTrait>] %>
-    <div class="tc-message-box st-name-conflict" role="status">
-      {{$:/core/images/warning}} <<st-lingo NameTaken>> <$text text=<<stTrait>>/>
-      <%if [<stRequested>tag[$:/SuperTag/TraitTag]!is[draft]has[schema]] -[all[current]tags[]] %>
-        <$button class="st-reuse-match">
-          <$action-listops $field="tags" $subfilter="[<stRequested>]"/>
-          <<st-lingo Reuse>> · <$text text=<<stRequested>>/>
+  <%if [<supertagRequested>!match<supertagTrait>] %>
+    <div class="tc-message-box supertag-name-conflict" role="status">
+      {{$:/core/images/warning}} <<supertag-lingo NameTaken>> <$text text=<<supertagTrait>>/>
+      <%if [<supertagRequested>tag[$:/SuperTag/TraitTag]!is[draft]has[schema]] -[all[current]tags[]] %>
+        <$button class="supertag-reuse-match">
+          <$action-listops $field="tags" $subfilter="[<supertagRequested>]"/>
+          <<supertag-lingo Reuse>> · <$text text=<<supertagRequested>>/>
         </$button>
-        <%if [all[current]has[st-changes]] %><span class="st-hint"><<st-lingo KeepNew>></span><%endif%>
+        <%if [all[current]has[st-changes]] %><span class="supertag-hint"><<supertag-lingo KeepNew>></span><%endif%>
       <%endif%>
     </div>
   <%endif%>
 <%else%>
-  <div class="st-hint st-trait-link"><<st-trait-help>>&#32;·&#32;<$link class="st-trait-source" to=<<stTrait>>/></div>
+  <div class="supertag-hint supertag-trait-link"><<supertag-trait-help>>&#32;·&#32;<$link class="supertag-trait-source" to=<<supertagTrait>>/></div>
 <%endif%>
 <%endif%>

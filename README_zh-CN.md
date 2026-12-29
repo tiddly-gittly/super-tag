@@ -27,7 +27,8 @@
 
 - 建议 TiddlyWiki 5.3.8 及以上版本。若主题替换了原生标签栏，可在控制面板 → 设置 → 超级标签中启用「将摘要放在标签下一行」。
 - 在故事河中，SuperTag 通过 `$:/tags/ViewTemplate/Tags` 显示摘要。只加载 `$:/tags/ViewTemplate` 插件模板的容器会得到当前条目的完整表单，无需识别 SuperTag 或调用它的微件。
-- 超级标签条目的 `st-pins` 是原生字段名列表（如 `status author`）。空列表表示全部取消常显；没有该字段的旧模板默认显示前两个已有值的字段。勾选共享字段只影响当前标签。
+- 超级标签条目的 `st-pins` 是原生字段名列表（如 `status author`）。空列表表示该标签不显示常显项。除显式常显项外，未配置的标签合计最多自动显示两个有值的字段。勾选共享字段只影响当前标签。
+- 目标笔记正在编辑时，嵌入表单会跟随它的原生草稿，保存和取消都会一并生效。故事河编辑模板在保存共享改动前检查冲突，发现冲突时保留草稿。
 - 可以点已有特质标签的链接打开原条目。导出时请同时导出特质标签和翻译（如有）。
 - 每个字段组都有自己的页签。点「特质标签」可打开插件自带的中英文帮助，点组名可打开原条目。通过[复用已有特质标签](docs/reuse.png)页签添加其他字段组。字段定义和翻译影响所有使用它的超级标签。修改只暂存在草稿上，原生 `th-saving-tiddler` 钩子在确认保存时写入关联条目，取消不创建任何条目。
 - 改显示名保留字段键，移除定义不清除笔记中的值。笔记直接保存原生字段。`{"type":"string","format":"tiddler"}` 存储单个条目标题，不自动追踪重命名。
@@ -51,14 +52,29 @@ status/Options/reading: 在读
 
 安装依赖后，用 `pnpm run build` 和 `pnpm run test:card` 在干净的 Wiki 中测试发布包（需要 Playwright Chromium）。
 
+## 扩展字段类型
+
+插件作者可以提供 `module-type: supertag-field` 的 JavaScript 条目。重新加载 Wiki 后，新类型会出现在设计器里。特质标签记录 `{"type":"string","format":"reading.book-code"}`，笔记仍然只存字段值。
+
+```js
+exports.name = "reading.book-code";
+exports.label = "图书编号";
+exports.validate = value => value && !/^BK-\d+$/.test(value) ? "请按 BK-123 的格式填写。" : "";
+```
+
+- `name` 用小写字母开头，可含小写字母、数字、点、下划线和连字符。建议加插件名前缀，不可覆盖内置类型。`label` 也可以是接收 Wiki 语言代码的函数。
+- 使用标准输入框时，`validate(value, { tiddler, field, schema })` 返回错误提示则拒绝本次写入，返回空字符串或 `undefined` 表示通过。通过校验的空值会删除字段。此机制不拦截其他地方对条目的写入。
+- 复杂类型可提供 `editor`（编辑器）和可选的 `summary`（摘要），值为 WikiText **条目标题**。模板里用 `<<supertagNote>>` 取目标笔记（不一定是 `currentTiddler`），用 `<<key>>`、`<<raw>>`、`<<label>>`、`<<supertagSchema>>` 取字段名、原值、显示名和 JSON 定义。可以调用自己的 Widget。自定义模板负责校验和写入，也能嵌入 `<$supertag-validated tiddler=<<supertagNote>> field=<<key>> schema=<<supertagSchema>>/>` 复用标准校验。
+- [图书编号与星级评分示例](examples/fields)（[截图](docs/extensions.png)）作为独立模块参与测试，不打包进 SuperTag。缺少扩展或自定义格式与 `enum` 混用时，字段只读，编辑其他字段仍保留原定义和数据。
+
 ## 主题适配
 
-默认外观在 `@layer supertag` 中，颜色来自太微调色板，间距和圆角可读取 Tailwind 的 `--spacing`、`--radius-md` 和 `--radius-lg`。无需安装 Tailwind。主题可直接覆盖 `.st-chip`（常显项）、`.st-toggle`（展开/收起）、`.st-group`（分组）、`.st-property`（字段行）、`.st-result`（引用候选）和 `.st-designer`（设计器）。
+默认外观在 `@layer supertag` 中，颜色来自太微调色板，间距和圆角可读取 Tailwind 的 `--spacing`、`--radius-md` 和 `--radius-lg`。无需安装 Tailwind。主题可直接覆盖 `.supertag-chip`（常显项）、`.supertag-toggle`（展开/收起）、`.supertag-group`（分组）、`.supertag-property`（字段行）、`.supertag-result`（引用候选）和 `.supertag-designer`（设计器）。
 
 ```css
-.st-chip[data-st-field="状态"] { border-radius: 1em; }
-.st-group[data-st-tag="书籍"] .st-label { font-weight: 600; }
-.st-property[data-st-kind="select"] .st-control { width: auto; }
+.supertag-chip[data-supertag-field="状态"] { border-radius: 1em; }
+.supertag-group[data-supertag-tag="书籍"] .supertag-label { font-weight: 600; }
+.supertag-property[data-supertag-kind="select"] .supertag-control { width: auto; }
 ```
 
 ## 开发期间

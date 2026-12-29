@@ -1,3 +1,4 @@
+import { widget as Widget } from '$:/core/modules/widgets/widget.js';
 import type { Tiddler } from 'tiddlywiki';
 import { translationPrefix } from '../utils/translateSchema';
 import { marker, readTemplate } from './template';
@@ -28,13 +29,23 @@ export function newTraitName(draft: Tiddler) {
   return { base, requested, title: title === tag ? $tw.wiki.generateNewTitle(base, {}) : title };
 }
 
-// th-saving-tiddler runs after TW confirms a rename, but before it writes the
-// original. The change set lives only on the draft; native cancel discards it.
-export function saveChanges(saved: Tiddler, draft?: Tiddler) {
-  if (!draft?.hasField('draft.of') || (!draft.hasField('st-changes') && !draft.hasField('st-trait-name'))) return saved;
+// th-saving-tiddler cannot veto a save. Catch conflicts while the message is
+// still inside this tag's edit template, before Navigator removes the draft.
+export class SaveGuard extends Widget {
+  public render(parent: Element, nextSibling: Element | null) {
+    this.addEventListener('tm-save-tiddler', (event) => {
+      const title = event.param || event.tiddlerTitle;
+      if (!title || title !== this.getVariable('currentTiddler')) return true;
+      const draft = $tw.wiki.getTiddler(title);
+      if (!draft?.hasField('st-changes')) return true;
+      return !!planChanges(new $tw.Tiddler(draft, { title: draft.getFieldString('draft.title').trim() }), draft);
+    });
+    super.render(parent, nextSibling);
+  }
+}
+
+function planChanges(saved: Tiddler, draft: Tiddler) {
   const wiki = $tw.wiki;
-  const clean = new $tw.Tiddler(saved, { 'st-changes': undefined, 'st-trait-name': undefined });
-  if (!draft.hasField('st-changes')) return clean;
   const writes: Tiddler[] = [];
   const remove: string[] = [];
   const tags = [...(saved.fields.tags ?? [])];
@@ -80,9 +91,19 @@ export function saveChanges(saved: Tiddler, draft?: Tiddler) {
     }
   } catch (error) {
     window.alert(`${translator()('Conflict')} ${String(error)}`);
-    return clean;
+    return undefined;
   }
-  for (const tiddler of writes) wiki.addTiddler(tiddler);
-  for (const title of remove) wiki.deleteTiddler(title);
-  return tags.length === saved.fields.tags?.length ? clean : new $tw.Tiddler(clean, { tags });
+  return { writes, remove, tags };
+}
+
+// Recheck and commit only after TW confirms a rename. Cancel does no work.
+export function saveChanges(saved: Tiddler, draft?: Tiddler) {
+  if (!draft?.hasField('draft.of') || (!draft.hasField('st-changes') && !draft.hasField('st-trait-name'))) return saved;
+  const clean = new $tw.Tiddler(saved, { 'st-changes': undefined, 'st-trait-name': undefined });
+  if (!draft.hasField('st-changes')) return clean;
+  const plan = planChanges(saved, draft);
+  if (!plan) return clean;
+  for (const tiddler of plan.writes) $tw.wiki.addTiddler(tiddler);
+  for (const title of plan.remove) $tw.wiki.deleteTiddler(title);
+  return plan.tags.length === saved.fields.tags?.length ? clean : new $tw.Tiddler(clean, { tags: plan.tags });
 }

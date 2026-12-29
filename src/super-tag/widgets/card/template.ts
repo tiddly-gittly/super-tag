@@ -1,6 +1,6 @@
 import type { JSONSchema4 } from 'json-schema';
+import { builtins, fieldModules } from './fieldTypes';
 
-export const types = ['text', 'select', 'tiddler', 'date', 'number', 'boolean'];
 export const marker = '$:/SuperTag/TraitTag';
 export const reserved = new Set(
   'title text type tags list created creator modified modifier draft.of draft.title revision _canonical_uri plugin-type module-type schema st-changes st-trait-name st-pins __proto__ prototype constructor'
@@ -49,7 +49,7 @@ export function validate(fields: Field[], shared: string[]) {
 // Advanced constraints and plugin-defined option maps must survive visual edits.
 export function locked(field: Field) {
   const original = field.original;
-  return !!original && (!types.includes(fieldType(original)) ||
+  return !!original && ((!builtins.includes(fieldType(original)) && !(original.type === 'string' && fieldModules().has(fieldType(original)))) ||
     Object.keys(original).some((key) => !['title', 'type', 'format', 'enum', 'description'].includes(key)) ||
     (original.enum && (original.type !== 'string' || original.format !== undefined ||
       original.enum.some((value) => typeof value !== 'string' || /[,，]/.test(value) || !value || value.trim() !== value))));
@@ -67,7 +67,7 @@ export function serialize(fields: Field[], schema: JSONSchema4) {
     return [key, {
       ...property,
       type,
-      format: ['date', 'tiddler'].includes(field.type) ? field.type : original?.format === 'text' && field.type === 'text' ? 'text' : undefined,
+      format: fieldModules().has(field.type) || ['date', 'tiddler'].includes(field.type) ? field.type : original?.format === 'text' && field.type === 'text' ? 'text' : undefined,
       enum: field.type === 'select' ? choices(field) : undefined,
     }];
   }));

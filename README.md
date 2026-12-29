@@ -27,7 +27,8 @@ Both kinds of TraitTag carry the `$:/SuperTag/TraitTag` marker and store field d
 
 - Use TiddlyWiki 5.3.8 or later. The summary shares the native tag row. For custom themes without that hook, enable **Place the summary below tags** in Control Panel → Settings → SuperTag.
 - The story uses `$:/tags/ViewTemplate/Tags` for the summary. Hosts that transclude only plugin templates from `$:/tags/ViewTemplate` get the full form for the current tiddler without having to detect SuperTag or invoke its widgets.
-- `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides all pins. Unconfigured legacy templates show the first two populated fields. Pinning a shared field does not change its TraitTag.
+- `st-pins` on the SuperTag is a TiddlyWiki list of field keys, e.g. `status author`. An empty list hides that tag's pins. In addition to explicit pins, up to two populated fields from unconfigured tags are shown. Pinning a shared field does not change its TraitTag.
+- Embedded forms follow the target note's native draft when one is open. Save or cancel on that note applies to the embedded edits, too. The story's edit template checks for conflicts before saving shared changes and leaves the draft open on conflict.
 - Existing TraitTags link to their own tiddlers. Export the TraitTags and any translations with the SuperTag.
 - Each field group has a tab. Click **TraitTag** for built-in help, or the group's name to open its tiddler. Use the [Reuse an existing TraitTag](docs/reuse.png) tab to link another group. Field definitions and translations affect every SuperTag using that TraitTag. Pending edits live only on the draft: `th-saving-tiddler` commits them on native save, and cancel discards them.
 - For personal use, enter labels and options directly. No translation tiddlers are created. On the **Advanced settings** tab, select the group and language. Translate labels, descriptions and option text without changing stored keys or values. Clear and save to remove a local override. [Screenshot](docs/translations.png)
@@ -37,14 +38,29 @@ Both kinds of TraitTag carry the `$:/SuperTag/TraitTag` marker and store field d
 
 Run `pnpm run build` followed by `pnpm run test:card` to exercise the built plugin in a clean wiki with Playwright Chromium.
 
+## Adding a field type
+
+Ship a JavaScript tiddler with `module-type: supertag-field`. After a wiki reload, the designer lists your format alongside the built-ins. SuperTag stores `{"type":"string","format":"reading.book-code"}` in the TraitTag, and just the value on each note.
+
+```js
+exports.name = "reading.book-code";
+exports.label = "Book code";
+exports.validate = value => value && !/^BK-\d+$/.test(value) ? "Use BK-123." : "";
+```
+
+- Use a unique lowercase `name` (letters, digits, `.`, `_`, `-`, starting with a letter). `label` can also be a function of the wiki language code. Built-ins cannot be replaced.
+- Supply `validate(value, { tiddler, field, schema })` for the standard input. Return a message to reject a change, or `""` / `undefined` to accept. An accepted empty value removes the field. This is input validation, not a global wiki save hook.
+- For a custom control, export `editor` and optionally `summary` as WikiText **tiddler titles**. Use `<<supertagNote>>` for the target (not necessarily `currentTiddler`), `<<key>>`, `<<raw>>`, `<<label>>` and `<<supertagSchema>>` (JSON). Templates can call your own widgets. They own validation and writes; to use the standard validator inside a template, include `<$supertag-validated tiddler=<<supertagNote>> field=<<key>> schema=<<supertagSchema>>/>`.
+- See the [book code and star rating examples](examples/fields) and [screenshot](docs/extensions.png). They are tested as separate modules, not bundled into SuperTag. Missing formats and custom formats combined with `enum` are read-only; editing other fields preserves their definitions and values.
+
 ## Theming
 
-The default appearance lives in `@layer supertag`. It uses the active wiki palette and reads Tailwind's `--spacing`, `--radius-md` and `--radius-lg` when available. Tailwind is optional. Themes can target `.st-chip`, `.st-toggle`, `.st-group`, `.st-property`, `.st-result` and `.st-designer` directly.
+The default appearance lives in `@layer supertag`. It uses the active wiki palette and reads Tailwind's `--spacing`, `--radius-md` and `--radius-lg` when available. Tailwind is optional. Themes can target `.supertag-chip`, `.supertag-toggle`, `.supertag-group`, `.supertag-property`, `.supertag-result` and `.supertag-designer` directly.
 
 ```css
-.st-chip[data-st-field="status"] { border-radius: 1em; }
-.st-group[data-st-tag="Book"] .st-label { font-weight: 600; }
-.st-property[data-st-kind="select"] .st-control { width: auto; }
+.supertag-chip[data-supertag-field="status"] { border-radius: 1em; }
+.supertag-group[data-supertag-tag="Book"] .supertag-label { font-weight: 600; }
+.supertag-property[data-supertag-kind="select"] .supertag-control { width: auto; }
 ```
 
 ## During development

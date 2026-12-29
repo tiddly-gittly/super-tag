@@ -1,0 +1,14 @@
+title: $:/examples/reading/RatingEditor
+
+<span class="reading-rating" role="group" aria-label=<<label>>>
+  <$list filter="[range[1,5]]" variable="stars">
+    <$button class={{{ [<stars>match<raw>then[tc-tab-selected]] }}}>
+      <$action-setfield $tiddler=<<supertagNote>> $field=<<key>> $value=<<stars>>/>
+      <%if [<stars>match<raw>] %>✓<%endif%>
+      <$text text=<<stars>>/>★
+    </$button>
+  </$list>
+  <$button aria-label=<<clearLabel>>>
+    <$action-deletefield $tiddler=<<supertagNote>> $field=<<key>>/>×
+  </$button>
+</span>

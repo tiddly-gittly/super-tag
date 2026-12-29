@@ -2,7 +2,8 @@ import { widget as Widget } from '$:/core/modules/widgets/widget.js';
 import type { IChangedTiddlers, Tiddler } from 'tiddlywiki';
 import { currentLanguage, translateSchema, translationPrefix } from '../utils/translateSchema';
 import { type Change, newTraitName, pending } from './draft';
-import { choices, keyOf, locked, marker, readTemplate, serialize, types, validate } from './template';
+import { fieldLabels } from './fieldTypes';
+import { choices, keyOf, locked, marker, readTemplate, serialize, validate } from './template';
 import { button, element, option, translator } from './ui';
 
 function traitNames(source: Tiddler) {
@@ -37,13 +38,17 @@ function loadTraits(source: Tiddler, direct: boolean) {
 
 export class Designer extends Widget {
   private names: string[] = [];
+  private directSchema = '';
   private updateName?: (draft: Tiddler, changes?: IChangedTiddlers) => void;
 
   public refresh(changes: IChangedTiddlers) {
     const title = this.getVariable('currentTiddler');
     const source = $tw.wiki.getTiddler(title);
     if (!source) return false;
-    if (title in changes && JSON.stringify(this.names) !== JSON.stringify(traitNames(source))) {
+    if (
+      title in changes && (JSON.stringify(this.names) !== JSON.stringify(traitNames(source)) ||
+        (source.fields.tags?.includes(marker) && source.getFieldString('schema') !== this.directSchema))
+    ) {
       this.refreshSelf();
       return true;
     }
@@ -59,16 +64,18 @@ export class Designer extends Widget {
     const tag = source?.getFieldString('draft.of') ?? '';
     if (!source || !tag) return;
     const direct = !!source.fields.tags?.includes(marker);
+    this.directSchema = source.getFieldString('schema');
     this.updateName = undefined;
     this.children = [];
     const previousNames = this.names;
     this.names = traitNames(source);
     const t = translator();
+    const types = fieldLabels(currentLanguage(), t);
     const root = parent.ownerDocument.createElement('div');
-    root.className = 'st-ui st-designer';
+    root.className = 'supertag-ui supertag-designer';
     parent.insertBefore(root, nextSibling);
     this.domNodes.push(root);
-    const error = element(root, 'div', 'st-error');
+    const error = element(root, 'div', 'supertag-error');
     error.setAttribute('role', 'alert');
     let traits: ReturnType<typeof loadTraits>;
     try {
@@ -81,36 +88,36 @@ export class Designer extends Widget {
     let page: 'fields' | 'reuse' | 'advanced' = 'fields';
     let language = currentLanguage();
     const allFields = () => traits.flatMap((trait) => trait.fields);
-    const preview = element(root, 'div', 'st-preview');
+    const preview = element(root, 'div', 'supertag-preview');
     const previewPins = () => {
       preview.replaceChildren();
       if (direct || !allFields().length) return;
-      element(preview, 'span', 'st-label', t('Preview'));
+      element(preview, 'span', 'supertag-label', t('Preview'));
       for (const { fields, change, schema } of traits) {
         const lang = page === 'advanced' ? language : currentLanguage();
         const defaults = schema['lingo-base'] ? translateSchema(schema, undefined, undefined, lang).properties : undefined;
         for (const field of fields.filter((item) => item.pinned)) {
-          const chip = element(preview, 'span', 'st-example');
+          const chip = element(preview, 'span', 'supertag-example');
           const key = keyOf(field);
           const translated = translation(change, lang, `${key}/Title`);
-          element(chip, 'span', 'st-label', translated || defaults?.[key]?.title || field.label || t('Label'));
+          element(chip, 'span', 'supertag-label', translated || defaults?.[key]?.title || field.label || t('Label'));
           const first = choices(field)[0];
           if (field.type === 'select' && first) {
             const labels = (defaults?.[key]?.options as { enum_titles?: string[] } | undefined)?.enum_titles;
-            element(chip, 'span', 'st-value', translation(change, lang, `${key}/Options/${first}`) || labels?.[0] || first);
+            element(chip, 'span', 'supertag-value', translation(change, lang, `${key}/Options/${first}`) || labels?.[0] || first);
           }
         }
       }
-      element(preview, 'span', 'st-label', `${t('Fields')} · ${allFields().length}  ▾`);
+      element(preview, 'span', 'supertag-label', `${t('Fields')} · ${allFields().length}  ▾`);
     };
     const tabSet = element(root, 'div', 'tc-tab-set');
-    const tabs = element(tabSet, 'div', 'tc-tab-buttons st-tabs');
+    const tabs = element(tabSet, 'div', 'tc-tab-buttons supertag-tabs');
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', t('Design'));
     const content = element(tabSet, 'div', 'tc-tab-content');
     content.setAttribute('role', 'tabpanel');
-    const header = element(content, 'div', 'st-trait-header');
-    const panel = element(content, 'div', 'st-trait');
+    const header = element(content, 'div', 'supertag-trait-header');
+    const panel = element(content, 'div', 'supertag-trait');
     const created = traits.find(({ change }) => change.create);
     let previous = source;
     this.updateName = (draft, changes) => {
@@ -120,24 +127,28 @@ export class Designer extends Widget {
       previous = draft;
       if (created && (!changes || nameChanged || Object.keys(changes).some((name) => name !== title))) {
         const { base, requested, title: resolved } = newTraitName(draft);
-        this.setVariable('stBase', base);
-        this.setVariable('stRequested', requested);
+        this.setVariable('supertagBase', base);
+        this.setVariable('supertagRequested', requested);
         if (created.change.title !== resolved) {
           created.change.title = resolved;
-          if (active === created) panel.dataset.stTrait = resolved;
+          if (active === created) panel.dataset.supertagTrait = resolved;
           const tab = tabs.children.item(traits.indexOf(created));
           if (tab) tab.textContent = resolved.replace(/^\$:\/TraitTag\//, '');
           previewPins();
         }
       }
-      this.setVariable('stCreate', active.change.create ? 'yes' : 'no');
-      this.setVariable('stTrait', active.change.title);
-      this.setVariable('stPage', page);
+      this.setVariable('supertagCreate', active.change.create ? 'yes' : 'no');
+      this.setVariable('supertagTrait', active.change.title);
+      this.setVariable('supertagPage', page);
     };
     const updateDraft = (kind: 'schema' | 'pin' | 'translation') => {
       previewPins();
       const current = $tw.wiki.getTiddler(title);
       if (!current || current.getFieldString('draft.of') !== tag) return;
+      if (direct && current.getFieldString('schema') !== this.directSchema) {
+        this.refreshSelf();
+        return;
+      }
       const shared = traits.filter((trait) => trait !== active).flatMap((trait) => trait.fields.map(keyOf));
       const invalid = kind === 'schema' || error.textContent ? validate(active.fields, shared) : undefined;
       error.textContent = invalid ? `${t(invalid)} ${t('NotApplied')}` : '';
@@ -154,6 +165,7 @@ export class Designer extends Widget {
           ? { 'st-pins': allFields().length ? $tw.utils.stringifyList(pins) : undefined }
           : {}),
       }, $tw.wiki.getModificationFields());
+      if (direct) this.directSchema = draft.getFieldString('schema');
       $tw.wiki.addTiddler(draft);
     };
 
@@ -173,14 +185,14 @@ export class Designer extends Widget {
         const tab = button(tabs, label, () => {
           if (selected || error.textContent) return;
           if (page === 'fields' && fields.some((field) => !keyOf(field))) {
-            panel.querySelector<HTMLInputElement>('.st-name:placeholder-shown')?.focus();
+            panel.querySelector<HTMLInputElement>('.supertag-name:placeholder-shown')?.focus();
             return;
           }
           active = trait;
           page = target;
           draw();
           tabs.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
-        }, `st-tab-${target}${selected ? ' tc-tab-selected' : ''}`);
+        }, `supertag-tab-${target}${selected ? ' tc-tab-selected' : ''}`);
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
@@ -198,13 +210,13 @@ export class Designer extends Widget {
       if (!direct) addTab(t('Reuse'), 'reuse');
       addTab(t('Advanced'), 'advanced');
       previewPins();
-      panel.dataset.stTrait = page === 'reuse' ? '' : change.title;
+      panel.dataset.supertagTrait = page === 'reuse' ? '' : change.title;
       if (page === 'reuse') return;
       if (page === 'advanced') {
-        const settings = element(panel, 'div', 'st-advanced');
+        const settings = element(panel, 'div', 'supertag-advanced');
         element(settings, 'strong', '', t('Translate'));
         if (traits.length > 1) {
-          const picker = element(settings, 'select', 'tc-edit-texteditor st-translation-trait');
+          const picker = element(settings, 'select', 'tc-edit-texteditor supertag-translation-trait');
           picker.setAttribute('aria-label', t('Trait'));
           for (const trait of traits) option(picker, trait.change.title, trait.change.title);
           picker.value = change.title;
@@ -212,17 +224,17 @@ export class Designer extends Widget {
             active = traits[picker.selectedIndex];
             draw();
           };
-        } else element(settings, 'span', 'st-label', change.title);
+        } else element(settings, 'span', 'supertag-label', change.title);
       }
       const others = $tw.wiki.getTiddlersWithTag(change.title).filter((name) => name !== tag && !$tw.wiki.getTiddler(name)?.hasField('draft.of'));
-      if (others.length) element(panel, 'div', 'st-shared', `${t('Shared')} ${others.join(' · ')}`);
+      if (others.length) element(panel, 'div', 'supertag-shared', `${t('Shared')} ${others.join(' · ')}`);
       if (page === 'advanced') {
         if (!fields.length) {
-          element(panel, 'div', 'st-hint', t('NoFields'));
+          element(panel, 'div', 'supertag-hint', t('NoFields'));
           return;
         }
-        const controls = element(panel, 'div', 'st-languages');
-        const locale = element(controls, 'input', 'tc-edit-texteditor st-locale');
+        const controls = element(panel, 'div', 'supertag-languages');
+        const locale = element(controls, 'input', 'tc-edit-texteditor supertag-locale');
         locale.setAttribute('aria-label', t('Language'));
         locale.value = language;
         const languages = new Set(['en-GB', ...$tw.wiki.filterTiddlers('[all[shadows+tiddlers]plugin-type[language]get[name]]')]);
@@ -231,7 +243,7 @@ export class Designer extends Widget {
             button(controls, code, () => {
               language = code;
               draw();
-            }, 'st-language');
+            }, 'supertag-language');
           }
         }
         locale.onchange = () => {
@@ -243,10 +255,10 @@ export class Designer extends Widget {
           language = code;
           draw();
         };
-        element(panel, 'div', 'st-hint', t('TranslationHint'));
+        element(panel, 'div', 'supertag-hint', t('TranslationHint'));
         const defaults = translateSchema(active.schema, undefined, undefined, language).properties;
         for (const field of fields) {
-          const row = element(panel, 'div', 'st-translations');
+          const row = element(panel, 'div', 'supertag-translations');
           const key = keyOf(field);
           element(row, 'strong', '', field.label === key || active.schema['lingo-base'] ? key : `${field.label} · ${key}`);
           const input = (part: string, label: string, fallback?: string) => {
@@ -254,7 +266,7 @@ export class Designer extends Widget {
             const id = `${language}/${path}`;
             const target = translationPrefix(change.title, language) + path;
             const wrapper = element(row, 'label', '', label);
-            const text = element(wrapper, 'input', 'tc-edit-texteditor st-translation');
+            const text = element(wrapper, 'input', 'tc-edit-texteditor supertag-translation');
             text.title = target;
             text.placeholder = fallback ?? '';
             text.value = translation(change, language, path);
@@ -280,28 +292,28 @@ export class Designer extends Widget {
         return;
       }
       const defaults = active.schema['lingo-base'] ? translateSchema(active.schema, change.title).properties : undefined;
-      const rows = element(panel, 'div', 'st-rows');
+      const rows = element(panel, 'div', 'supertag-rows');
       button(panel, `＋ ${t('Add')}`, () => {
         fields.push({ type: 'text', label: '', choices: '', pinned: !direct && allFields().length < 2 });
         draw();
-        panel.querySelector<HTMLInputElement>('.st-row:last-child input')?.focus();
-      }, 'st-add');
-      if (!direct) element(panel, 'div', 'st-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
+        panel.querySelector<HTMLInputElement>('.supertag-row:last-child input')?.focus();
+      }, 'supertag-add');
+      if (!direct) element(panel, 'div', 'supertag-hint', `${t('Affected')} ${$tw.wiki.getTiddlersWithTag(tag).length} · ${t('Hint')}`);
       fields.forEach((field, index) => {
-        const row = element(rows, 'div', 'st-row');
-        const name = element(row, 'input', 'tc-edit-texteditor st-name');
+        const row = element(rows, 'div', 'supertag-row');
+        const name = element(row, 'input', 'tc-edit-texteditor supertag-name');
         name.placeholder = t('Label');
         name.setAttribute('aria-label', t('Label'));
         name.value = defaults?.[keyOf(field)]?.title ?? field.label;
         name.readOnly = !!(active.schema['lingo-base'] && field.original?.title);
-        const type = element(row, 'select', 'tc-edit-texteditor st-type');
+        const type = element(row, 'select', 'tc-edit-texteditor supertag-type');
         type.setAttribute('aria-label', t('Type'));
-        for (const kind of types) option(type, kind, t(kind));
-        if (!types.includes(field.type)) option(type, field.type, field.type);
+        for (const [kind, label] of types) option(type, kind, label);
+        if (!types.has(field.type)) option(type, field.type, field.type);
         type.value = field.type;
         type.disabled = !!locked(field);
         if (!direct) {
-          const label = element(row, 'label', 'tc-checkbox st-pin');
+          const label = element(row, 'label', 'tc-checkbox supertag-pin');
           const pin = element(label, 'input', '');
           pin.type = 'checkbox';
           pin.checked = field.pinned;
@@ -313,7 +325,7 @@ export class Designer extends Widget {
           };
           element(label, 'span', '', t('Pin'));
         }
-        const tools = element(row, 'div', 'st-tools');
+        const tools = element(row, 'div', 'supertag-tools');
         const tool = (icon: string, key: string, offset: number) => {
           const target = index + offset;
           const control = button(tools, icon, () => {
@@ -321,7 +333,7 @@ export class Designer extends Widget {
             if (offset) fields.splice(target, 0, field);
             draw();
             updateDraft('schema');
-          }, `st-${key.toLowerCase()}`);
+          }, `supertag-${key.toLowerCase()}`);
           control.disabled = target < 0 || target >= fields.length;
           control.title = t(key);
           control.setAttribute('aria-label', control.title);
@@ -329,7 +341,7 @@ export class Designer extends Widget {
         tool('↑', 'Up', -1);
         tool('↓', 'Down', 1);
         tool('×', 'Remove', 0);
-        const values = element(row, 'input', 'tc-edit-texteditor st-options');
+        const values = element(row, 'input', 'tc-edit-texteditor supertag-options');
         values.placeholder = t('Options');
         values.setAttribute('aria-label', t('Options'));
         values.value = field.choices;
