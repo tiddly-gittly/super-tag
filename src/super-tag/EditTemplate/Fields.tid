@@ -1,0 +1,15 @@
+title: $:/plugins/linonetwo/super-tag/EditTemplate/Fields
+tags: $:/tags/EditTemplate
+list-after: $:/core/ui/EditTemplate/tags
+
+\whitespace trim
+<$let tagTitle={{!!draft.of}}>
+  <%if [<tagTitle>!is[system]!match[]] [all[current]tag[$:/SuperTag/TraitTag]] %>
+    <%if [<tagTitle>tagging[]limit[1]] [all[current]tag[$:/SuperTag/TraitTag]] [all[current]tags[]tag[$:/SuperTag/TraitTag]] %>
+      <fieldset class="supertag-template" data-supertag-tag={{!!draft.title}}>
+        <legend class="supertag-legend"><<supertag-lingo Design>>&#32;·&#32;<$text text={{!!draft.title}}/></legend>
+        <$supertag-designer/>
+      </fieldset>
+    <%endif%>
+  <%endif%>
+</$let>

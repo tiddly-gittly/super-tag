@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/super-tag/language/lingo
+tags: $:/tags/Macro
+
+\define supertag-lingo(key)
+<$transclude tiddler={{{ [[$:/language]get[text]get[name]addprefix[$:/plugins/linonetwo/super-tag/language/]addsuffix[/$key$]has[text]else[$:/plugins/linonetwo/super-tag/language/en-GB/$key$]] }}}/>
+\end

@@ -1,13 +1,15 @@
 title: language/en-GB/TraitTag developer - create TraitTag
 
-As a developer, you will want to create your own TraitTag.
+For personal use, open the tag tiddler and use ''Design fields''. Choose an ordinary title such as [[Reading progress]]. No JSON is required.
 
-!! A TraitTag has a important field `"schema"`.
+For a plugin, choose a stable system title such as `$:/TraitTag/MyPlugin/Priority`. Including the plugin name helps avoid collisions. In the examples, [[Task]] and [[任务]] both reference [[$:/TraitTag/Priority]]. Translate labels and option text, not tiddler titles, field keys or stored values.
+
+!! A TraitTag defines fields in `schema`
 
 <$whiteboard tiddler="HowToCreateTraitTagDiagram" readonly="yes" height="750px" />
 
 * schema: a [[JSON Schema|https://json-schema.org/]] that describe what data a form will receive.
-** You may refer to [[JSON Editor Doc#JSON Schema Support|https://github.com/json-editor/json-editor#json-schema-support]] for advanced features in the form
+** A tiddler reference uses `{"type":"string","format":"tiddler"}`. The native template does not implement the full JSON Schema validation language.
 ** A basic assumption is that the JSON Schema are `type: "object"` and has only 1 level of properties.
 ** All properties provided by all trait tags are merged into a single JSON Schema, and then is used to display the SuperTag Form
 
@@ -27,8 +29,7 @@ See links above to learn how to write them. You can also learn from some existed
 
 !! If you want to customise the form, follow these steps
 
-* Create a new tiddler, it is recommended to prefix it with `$:/TraitTag`, something like `$:/TraitTag/xxx`, followed by the custom English name, but it is fine not to do so.
-* And add the tag `$:/SuperTag/TraitTag`, this is a must.
+* Create a tiddler and tag it `$:/SuperTag/TraitTag`. Both ordinary and system tiddlers require this marker. The title prefix alone has no effect.
 * Add the `schema` field, which is a must.
 ** The content of the `schema` field needs to refer to the following format
 
@@ -51,19 +52,11 @@ See links above to learn how to write them. You can also learn from some existed
 }
 ```
 
-It starts with a bracket and contains type and properties and required. type indicates that it is the content of an object, properties is the name of a field and the corresponding field value, and required is required. However, the form will only be displayed below if the field content is determined when the new tiddler is created. If you explicitly add the field tmo_taskState and its value New to the action-createtiddler in the code below, the form will be displayed automatically.
+Add the SuperTag to a note and save it. ''All fields'' shows even empty properties. `required` is preserved as metadata; it does not prevent saving a note.
 
-```
-<$button>
-    <$action-createtiddler
-      tags={{{ [{$:/plugins/linonetwo/intention-tower-knowledge-graph/Config/task-tag}addsuffix[ ]addsuffix<currentTiddler>] }}}
-      tmo_taskState="New"
-    >
-      <$action-sendmessage $message="tm-edit-tiddler" $param=<<createTiddler-title>>/>
-    </$action-createtiddler>
-    {{$:/plugins/linonetwo/intention-tower-knowledge-graph/Images/Task}} 新任务
-  </$button>
-```
+!!! Custom formats
+
+Use a JavaScript tiddler with `module-type: supertag-field` to register a format, for example `{"type":"string","format":"reading.rating"}`. A module can validate a standard input or provide WikiText templates for editing and displaying the value. See [[book code and star rating examples|https://github.com/tiddly-gittly/super-tag/tree/master/examples/fields]].
 
 The value in properties is of the form `"completed": {"type": "boolean"},` with the field name enclosed in inverted commas, followed by a colon and then brackets with the type property written inside, which is a boolean value in the code above and will be displayed in the form as true or false. string, number and so on. This is followed by a comma in English, if it is the last one you don't need to write a comma again. If the option is a string type and then the value is an array available, then enum can be used, followed by a bracket and the value enclosed in English inverted commas.
 

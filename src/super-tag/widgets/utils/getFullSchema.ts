@@ -1,7 +1,7 @@
-import type { Widget, ITiddlerFields } from 'tiddlywiki';
-import { type ISuperTagData, getSuperTagTraits } from './getTraits';
-import { mergeSchema } from './mergeSchema';
 import type { JSONSchema4 } from 'json-schema';
+import type { ITiddlerFields, Widget } from 'tiddlywiki';
+import { getSuperTagTraits } from './getTraits';
+import { mergeSchema } from './mergeSchema';
 import { translateSchema } from './translateSchema';
 
 export function getFullSchemaFromCurrentTiddler(currentTiddlerTitle: string) {
@@ -21,13 +21,14 @@ export function getFullSchemaFromFilter(filter: string, currentTiddlerTitle: str
     .filterTiddlers(filter, parentWidget)
     .map((schema) => {
       try {
-        return JSON.parse(schema) as JSONSchema4;
+        const parsed = JSON.parse(schema) as JSONSchema4 | null;
+        return parsed?.properties ? parsed : undefined;
       } catch {
         return undefined;
       }
     })
     .filter((item): item is JSONSchema4 => item !== undefined);
-  const superTags = jsonSchemas.map(translateSchema).map((schema) => ({ title: '<generated from filter>', traits: [{ schema }] } as ISuperTagData));
+  const superTags = jsonSchemas.map((item) => ({ title: '<generated from filter>', traits: [{ schema: translateSchema(item) }] }));
   const fullSchema = mergeSchema(superTags);
   const tiddlerFields = $tw.wiki.getTiddler(currentTiddlerTitle)?.fields ?? ({} as ITiddlerFields);
   return { fullSchema, tiddlerFields };

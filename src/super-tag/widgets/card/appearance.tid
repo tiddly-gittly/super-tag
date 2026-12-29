@@ -1,0 +1,47 @@
+title: $:/plugins/linonetwo/super-tag/widgets/card/appearance
+tags: $:/tags/Stylesheet
+
+\import [[$:/core/ui/PageMacros]] [all[shadows+tiddlers]tag[$:/tags/Macro]!has[draft.of]]
+\rules only filteredtranscludeinline transcludeinline macrodef macrocallinline
+
+/* Unlayered theme rules take precedence, even when loaded first. */
+@layer supertag {
+  .supertag-ui, .supertag-template {
+    --supertag-space: var(--spacing, .25rem);
+    --supertag-radius: var(--radius-md, .375rem);
+    --supertag-accent: <<colour primary>>;
+    --supertag-muted: color-mix(in srgb, <<colour foreground>> 72%, <<colour tiddler-background>>);
+    --supertag-line: color-mix(in srgb, <<colour foreground>> 14%, transparent);
+    --supertag-tint: color-mix(in srgb, var(--supertag-accent) 10%, transparent);
+  }
+  .supertag-chip, .supertag-toggle, .supertag-group-name, .supertag-preview, .supertag-hint { font-size: .9em; }
+  .supertag-label, .supertag-hint { color: var(--supertag-muted); }
+  .supertag-chip, .supertag-example, .supertag-count {
+    padding: calc(.5 * var(--supertag-space)) calc(2 * var(--supertag-space));
+    border-radius: var(--supertag-radius);
+    background-color: color-mix(in srgb, <<colour foreground>> 5%, transparent);
+  }
+  .supertag-chip[data-supertag-kind="select"], .supertag-preview:not(:empty), .supertag-results, .supertag-count { background-color: var(--supertag-tint); }
+  .supertag-quick .supertag-value {
+    font: inherit;
+    color: inherit;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+  }
+  .supertag-count { padding-block: 0; border-radius: 1em; }
+  .supertag-chevron { font-size: .8em; }
+  .supertag-expanded .supertag-panel, .supertag-group + .supertag-group, .supertag-row + .supertag-row {
+    border-block-start: 1px solid var(--supertag-line);
+    padding-block-start: calc(2 * var(--supertag-space));
+  }
+  .supertag-group-title, .supertag-legend { font-weight: var(--font-weight-semibold, 600); }
+  .supertag-template { border: 1px solid var(--supertag-line); border-radius: var(--radius-lg, .5rem); }
+  .supertag-legend { padding-inline: var(--supertag-space); }
+  .supertag-preview:not(:empty), .supertag-results { padding: calc(2 * var(--supertag-space)); }
+  .supertag-ui .tc-edit-texteditor, .supertag-results, .supertag-preview, .supertag-tools > button { border-radius: var(--supertag-radius); }
+  .supertag-example { background-color: <<colour tiddler-background>>; }
+  .supertag-hint { margin-block-start: var(--supertag-space); }
+  .supertag-error { color: <<colour alert-highlight>>; }
+  .supertag-toggle:hover, .supertag-open:hover { text-decoration: underline; }
+}

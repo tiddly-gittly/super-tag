@@ -1,0 +1,11 @@
+title: $:/examples/reading/book-code.js
+type: application/javascript
+module-type: supertag-field
+
+exports.name = "reading.book-code";
+exports.label = language => language === "zh-Hans" ? "图书编号" : "Book code";
+exports.validate = (value, context) => {
+  if (value && !/^BK-\d+$/.test(value)) {
+    return context.schema.title + ": use BK-123.";
+  }
+};

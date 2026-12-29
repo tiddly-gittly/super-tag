@@ -2,15 +2,19 @@ title: language/zh-Hans/Examples
 
 !! 超级标签
 
-!!! 任务
+!!! 个人笔记：普通标题
+
+打开[[我的阅读笔记]]，查看卡头的页码。笔记带有[[书籍]]标签，[[书籍]]又带有[[阅读进度]]标签。「阅读进度」是普通条目，因为它带有 `$:/SuperTag/TraitTag` 标记，所以可以作为特质标签复用。个人使用推荐这种方便搜索的名称。
+
+!!! 插件示例：系统标题
 
 [[任务]]是一个超级标签，[[我的示例任务]]是一个普通的条目，添加了这个超级标签。
 
-[[$:/TraitTag/ActionState]]和[[$:/TraitTag/Priority]]是示例用的添加到[[任务]]上的特质标签。
+[[任务]] 和 [[Task]] 共用 [[$:/TraitTag/ActionState]] 和 [[$:/TraitTag/Priority]]。这里采用插件作者推荐的命名方式：用不随界面语言改变的系统标题标识字段组，显示文字单独翻译。系统前缀不决定条目是否为特质标签。
 
 !!! 计数器
 
-[[ColorAndCounter]]是一个超级标签，有[[$:/TraitTag/Count]]和[[$:/TraitTag/Color]]两个特性标签。
+[[ColorAndCounter]]是一个超级标签，有[[$:/TraitTag/Count]]和[[$:/TraitTag/Color]]两个特质标签。
 
 !! 特质标签
 

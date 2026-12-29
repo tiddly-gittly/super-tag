@@ -1,0 +1,44 @@
+title: $:/plugins/linonetwo/super-tag/EditTemplate/TraitName
+
+\whitespace trim
+\procedure supertag-trait-help()
+<$link class="supertag-trait-help" to="$:/plugins/linonetwo/super-tag/docs/TraitTag"><<supertag-lingo Trait>></$link>
+\end
+<%if [<supertagPage>match[reuse]] %>
+  <div class="supertag-reuse">
+    <div class="supertag-hint"><<supertag-lingo ReuseHint>></div>
+    <$list filter="[all[shadows+tiddlers]tag[$:/SuperTag/TraitTag]!is[draft]!title<tagTitle>has[schema]] -[all[current]tags[]]" variable="trait" emptyMessage="<<supertag-lingo NoTraits>>">
+      <$button class="supertag-use">
+        <$action-listops $field="tags" $subfilter="[<trait>]"/>
+        ＋ <$text text=<<trait>>/>
+      </$button>
+    </$list>
+  </div>
+<%elseif [<supertagPage>match[fields]] %>
+<%if [<supertagCreate>match[yes]] %>
+  <label class="supertag-trait-name">
+    <span><<supertag-trait-help>><<supertag-lingo NamePart>></span>
+    <$edit-text field="st-trait-name" default=<<supertagBase>> placeholder=<<supertagBase>> class="tc-edit-texteditor supertag-trait-input"/>
+  </label>
+  <%if [all[current]has:field[st-trait-name]] %>
+    <$button class="supertag-auto-name">
+      <$action-deletefield $field="st-trait-name"/>
+      <<supertag-lingo AutoName>>&#32;“<$text text=<<supertagBase>>/>”
+    </$button>
+  <%endif%>
+  <%if [<supertagRequested>!match<supertagTrait>] %>
+    <div class="tc-message-box supertag-name-conflict" role="status">
+      {{$:/core/images/warning}} <<supertag-lingo NameTaken>> <$text text=<<supertagTrait>>/>
+      <%if [<supertagRequested>tag[$:/SuperTag/TraitTag]!is[draft]has[schema]] -[all[current]tags[]] %>
+        <$button class="supertag-reuse-match">
+          <$action-listops $field="tags" $subfilter="[<supertagRequested>]"/>
+          <<supertag-lingo Reuse>> · <$text text=<<supertagRequested>>/>
+        </$button>
+        <%if [all[current]has[st-changes]] %><span class="supertag-hint"><<supertag-lingo KeepNew>></span><%endif%>
+      <%endif%>
+    </div>
+  <%endif%>
+<%else%>
+  <div class="supertag-hint supertag-trait-link"><<supertag-trait-help>>&#32;·&#32;<$link class="supertag-trait-source" to=<<supertagTrait>>/></div>
+<%endif%>
+<%endif%>

@@ -2,6 +2,4 @@ title: $:/plugins/linonetwo/super-tag/readme
 creator: LinOnetwo
 type: text/vnd.tiddlywiki
 
-\define lingo-base() $:/plugins/linonetwo/super-tag/language/
-
-<<lingo Readme>>
+<<supertag-lingo Readme>>

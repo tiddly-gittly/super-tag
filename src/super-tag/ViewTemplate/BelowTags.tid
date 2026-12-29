@@ -1,0 +1,18 @@
+title: $:/plugins/linonetwo/super-tag/BelowTags
+tags: $:/tags/ViewTemplate
+list-before: $:/core/ui/ViewTemplate/body
+
+\whitespace trim
+<%if [all[current]tags[]tags[]tag[$:/SuperTag/TraitTag]] %>
+  <!-- The core ViewTemplate supplies both a story tiddler and its fold state.
+       Hosts that transclude just the plugin templates have no native tag row. -->
+  <%if [<storyTiddler>match<currentTiddler>] :filter[<folded-state>!is[blank]] %>
+    <%if [{$:/config/SuperTag/BelowTags}match[yes]] %>
+      <$reveal type="nomatch" stateTitle=<<folded-state>> text="hide" tag="div">
+        <$supertag-card/>
+      </$reveal>
+    <%endif%>
+  <%else%>
+    <$supertag-form/>
+  <%endif%>
+<%endif%>

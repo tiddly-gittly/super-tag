@@ -1,0 +1,12 @@
+title: $:/plugins/linonetwo/super-tag/language/zh-Hans/ChangeNote
+
+!! 0.5.0 — 在标签上设计字段
+
+''需要太微 5.3.8 或更高版本。'' 已有的扁平特质标签定义和笔记字段值无需迁移。移除了 JSON Editor 和 Spectre。嵌套数据、受保护字段和未安装扩展的未知格式只读，不提供完整的 JSON Schema 校验。
+
+* 编辑「书籍」等标签条目，在「设计字段」中创建或复用[[特质标签|$:/plugins/linonetwo/super-tag/docs/TraitTag]]，无需编写 JSON。「高级设置」可翻译字段名、说明和选项。
+* 勾选「卡头常显」让常用字段与标签并排。展开「全部字段」可编辑其余属性，包括可搜索的条目引用。
+* 嵌入表单跟随目标笔记的草稿。共享字段编辑冲突时，故事河编辑器会保留草稿。
+* 插件可注册 `supertag-field` 模块提供校验、编辑器和摘要。主题可使用 `.supertag-*` 类名适配外观。
+
+[[发布说明与下载|https://github.com/tiddly-gittly/super-tag/releases/tag/v0.5.0]]

@@ -1,6 +1,53 @@
 title: $:/plugins/linonetwo/super-tag/language/zh-Hans/
 
 Name: 超级标签
-Description: 只需在条目上添加一个超级标签，就能自动生成输入表单。通过合成现有的特性标签来创建超级标签。
-PluginConfigs: 插件设置
-ConfigDescription: 通过这些设置，您可以自定义「超级标签」插件的行为。
+Changes: 更新记录
+Description: 给笔记添加超级标签即可显示字段表单。多个超级标签可以复用同一组特质标签。
+BelowTags: 将摘要放在标签下一行（自定义主题没有原生标签栏时使用）
+Design: 设计字段
+DesignHint: 打开标签对应的条目，点击编辑，在标签栏下方设计字段。保存条目后，所有带此标签的笔记都可以填写这些字段。
+Fields: 全部字段
+Collapse: 收起
+Empty: 未填写
+Add: 添加字段
+Label: 字段名称
+Type: 类型
+Pin: 卡头常显
+Up: 上移
+Down: 下移
+Remove: 移除
+Options: 选项，用逗号分隔
+SavedKey: 存储字段
+Affected: 使用此标签的笔记数：
+Hint: 改名或移除字段不会删除笔记中已有的值。建议常显 1–3 项。
+Shared: 修改字段或翻译也会影响：
+Trait: 特质标签
+Reuse: 复用已有特质标签
+ReuseHint: 选择要添加到当前超级标签的字段组。保存后生效。
+NoTraits: 当前 Wiki 中暂无其他可复用的特质标签。
+NoFields: 这个特质标签还没有字段。先在字段页签添加字段，再来编辑翻译。
+NamePart: 名称
+DefaultTraitName: {tag}字段
+AutoName: 重置为
+NameTaken: 名称已占用。添加字段后将另存为：
+KeepNew: 已填写的新字段会保留在独立的特质标签中。
+Advanced: 高级设置
+Translate: 编辑翻译
+Language: 语言代码
+FieldDescription: 字段说明
+TranslationHint: 输入语言代码（如 zh-Hans、en-GB）。只翻译显示文字，清空并保存可移除自己的翻译。
+tiddler: 条目引用
+Search: 搜索条目…
+Clear: 清除引用
+NoMatches: 未找到条目
+ReadOnly: 只读
+Conflict: 字段定义无效或正在其他地方编辑，未应用字段和翻译改动。请检查：
+Invalid: 请填写不同的字段名，避开保留字段和已有模板的字段名。
+InvalidOptions: 单选需要至少两个不重复的选项。
+NotApplied: 此次改动未写入草稿，保存将使用上次有效的设置。
+text: 文本
+number: 数字
+date: 日期
+select: 单选
+boolean: 复选框
+Preview: 卡头预览

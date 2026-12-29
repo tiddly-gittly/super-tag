@@ -1,0 +1,38 @@
+[
+    {
+        "title": "我的阅读笔记",
+        "tags": "书籍",
+        "页码": "42",
+        "text": "展开「全部字段」修改页码，然后打开[[书籍]]编辑字段。页码保存在这张笔记上，字段定义保存在[[阅读进度]]里。"
+    },
+    {
+        "title": "书籍",
+        "tags": "阅读进度",
+        "st-pins": "页码",
+        "text": "这是一个超级标签。它通过普通标签[[阅读进度]]为[[我的阅读笔记]]提供页码字段。"
+    },
+    {
+        "title": "阅读进度",
+        "tags": "$:/SuperTag/TraitTag",
+        "schema": "{\"type\":\"object\",\"properties\":{\"页码\":{\"type\":\"number\",\"title\":\"页码\"}}}",
+        "text": "这是个人使用的特质标签。它的标题不需要系统前缀，也可以给其他超级标签复用。"
+    },
+    {
+        "title": "My reading note",
+        "tags": "Book",
+        "page": "42",
+        "text": "Expand All fields to change the page, then edit [[Book]]. This note stores the value; [[Reading progress]] defines the field."
+    },
+    {
+        "title": "Book",
+        "tags": "[[Reading progress]]",
+        "st-pins": "page",
+        "text": "This SuperTag uses [[Reading progress]] to provide a page field for [[My reading note]]."
+    },
+    {
+        "title": "Reading progress",
+        "tags": "$:/SuperTag/TraitTag",
+        "schema": "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"number\",\"title\":\"Page\"}}}",
+        "text": "This personal TraitTag has an ordinary title. You can reuse it on other SuperTags."
+    }
+]

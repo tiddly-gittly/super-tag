@@ -1,17 +1,7 @@
 title: language/zh-Hans/HowItWorks
 
-<$list filter="[[$:/language]get[text]removeprefix[$:/languages/]else[en-GB]]" variable="lang">
-
-	<$list filter="[<lang>search[zh]]">
-
-这是超级标签插件的工作原理：
-
-# 自动生成的表单显示在一个视图模板（ViewTemplate）中，它将显示在条目的底部。
-## 这个视图模板有一个`<$list>`微件，选择性地显示内容
-## 如果条目有一个超级标签，并且超级标签有一个用`$:/SuperTag/TraitTag`标记的特质标签（Trait Tag），它就会显示。
-# 在这个视图模板上有一个`<$supertag-form />`微件
-## 这个部件在运行时将收集这些特质标签上的`schema`字段
-## 它使用[[eclipsesource/jsonforms|https://github.com/eclipsesource/jsonforms]]开源库来构建表单
-##使用条目存在的数据来填写表格
+# [[我的阅读笔记]]带有[[书籍]]标签，[[书籍]]带有[[阅读进度]]标签。[[阅读进度]]带有 `$:/SuperTag/TraitTag` 标记，因此它是特质标签，[[书籍]]就是超级标签。判断只看标签关系，不看标题前缀。
+# 插件读取特质标签的 `schema` 定义和超级标签的 `st-pins` 常显设置。实际页码保存在笔记的原生字段里。
+# 故事河中，视图模板在标签旁显示摘要。点「全部字段」展开由 WikiText 和微件生成的表单。只嵌入插件视图模板的其他界面可直接显示完整表单。
 
 <$whiteboard tiddler="HowTechnicallySuperTagWorks" readonly="yes" height="900px" />
