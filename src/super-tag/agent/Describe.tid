@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/super-tag/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+language: zh-Hans
+type: text/plain
+
+超级标签把多个标签的字段定义合成一张表单，可查询某个条目的字段含义、类型和可选值。

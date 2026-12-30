@@ -1,0 +1,8 @@
+title: $:/plugins/linonetwo/super-tag/agent/schema.js
+type: application/javascript
+module-type: ai-tool
+tags: $:/tags/AI/Tool
+language: zh-Hans
+name: super_tag_schema
+description: 传入 title（条目标题）获取当前 Wiki 语言下的合并表单 Schema；可选 field（字段名）只取该字段的定义。
+parameters: {"type":"object","properties":{"title":{"type":"string","minLength":1,"description":"条目标题"},"field":{"type":"string","minLength":1,"description":"字段名，如 status"}},"required":["title"],"additionalProperties":false}

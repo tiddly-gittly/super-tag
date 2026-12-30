@@ -1,0 +1,6 @@
+title: $:/plugins/linonetwo/wmo/agent/Describe
+tags: $:/tags/AI/Prompt/Describe
+language: zh-Hans
+type: text/plain
+
+WMO 提供太微标准字段和官网专用字段的定义、译名与说明，可供超级标签和动态表格复用。
