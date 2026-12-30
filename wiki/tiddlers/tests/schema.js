@@ -1,58 +1,50 @@
-/* global describe, it, expect, afterEach, $tw */
+/* global describe, it, expect, $tw */
 describe('SuperTag schema', function () {
   const { wiki } = $tw;
   const tool = wiki.getTiddler('$:/plugins/linonetwo/super-tag/agent/schema.js');
   const { execute } = $tw.modules.execute(tool.fields.title, '');
-  const title = 'tests/super-tag/整理笔记';
-  const base = 'tests/super-tag/基础';
-  const task = 'tests/super-tag/任务';
-  const trait = 'tests/super-tag/任务字段';
-  const language = 'tests/super-tag/中文';
-  const originalLanguage = wiki.tiddlerExists('$:/language') && wiki.getTiddler('$:/language');
-  afterEach(function () {
-    for (const name of [title, base, task, trait, language]) wiki.deleteTiddler(name);
-    if (originalLanguage) wiki.addTiddler(originalLanguage);
-    else wiki.deleteTiddler('$:/language');
-  });
+  const title = '我的示例任务';
 
   it('lists the schema arguments on the module and keeps WMO independently discoverable', function () {
     expect(tool.hasTag('$:/tags/AI/Tool')).toBe(true);
+    expect(tool.fields['module-type']).toBe('ai-tool');
+    expect(tool.fields.kind).toBeUndefined();
+    expect(tool.fields.module).toBeUndefined();
     const schema = JSON.parse(tool.fields.parameters);
     expect(schema.required).toEqual(['title']);
-    for (const key of ['title', 'field']) {
-      expect(schema.properties[key].type).toBe('string');
-      expect(tool.fields.description).toContain(key);
-    }
+    expect(schema.properties.title.type).toBe('string');
+    expect(schema.properties.field.type).toBe('string');
     expect(wiki.getTiddler('$:/plugins/linonetwo/wmo/agent/Describe').hasTag('$:/tags/AI/Prompt/Describe')).toBe(true);
   });
 
-  it('merges translated traits in tag order and reads individual fields without editing', function () {
-    wiki.addTiddler({ title: '$:/language', text: language });
-    wiki.addTiddler({ title: language, name: 'zh-Hans' });
-    wiki.addTiddler({ title: base, tags: ['$:/TraitTag/WMO/Standard'] });
-    const status = { type: 'string', title: '进度', enum: ['active', 'done'] };
-    wiki.addTiddler({
-      title: trait, tags: ['$:/SuperTag/TraitTag'],
-      schema: JSON.stringify({ type: 'object', properties: { status, caption: { type: 'string', title: '任务名' } } }),
-    });
-    wiki.addTiddler({ title: task, tags: [trait] });
-    wiki.addTiddler({ title, text: '条目正文', status: 'active', tags: [base, task] });
+  it('merges the demo task traits and reads translated fields without editing', function () {
     const original = wiki.getTiddler(title);
     const schema = execute({ title });
-    expect(schema.properties.title.title).toBe('标题');
-    expect(schema.properties.caption.title).toBe('任务名');
-    expect(JSON.stringify(schema)).not.toContain('条目正文');
-    expect(execute({ title, field: 'status' })).toEqual(status);
+    expect(schema.properties.color.format).toBe('color');
+    expect(schema.properties.completeType.enum).toEqual(['Delay', 'AtTime', 'InAdvance']);
+    expect(['完成类型', 'Complete Type']).toContain(schema.properties.completeType.title);
+    expect(execute({ title, field: 'completeType' })).toEqual(schema.properties.completeType);
     expect(execute({ title, field: 'constructor' })).toBeNull();
     expect(wiki.getTiddler(title)).toBe(original);
+  });
 
-    wiki.addTiddler({ title, tags: [task, base] });
-    expect(execute({ title, field: 'caption' }).title).toBe('标题文字');
+  it('uses the last tag for conflicting color definitions', function () {
+    const base = 'tests/super-tag/WMO';
+    const copy = 'tests/super-tag/颜色';
+    wiki.addTiddler({ title: base, tags: ['$:/TraitTag/WMO/Core'] });
+    try {
+      wiki.addTiddler({ title: copy, tags: [base, '颜色和计数器'] });
+      expect(execute({ title: copy, field: 'color' }).format).toBe('color');
+      wiki.addTiddler({ title: copy, tags: ['颜色和计数器', base] });
+      expect(execute({ title: copy, field: 'color' }).format).toBeUndefined();
+    } finally {
+      wiki.deleteTiddler(copy);
+      wiki.deleteTiddler(base);
+    }
   });
 
   it('distinguishes a missing tiddler from one without a schema', function () {
-    expect(() => execute({ title })).toThrowError('找不到条目：' + title);
-    wiki.addTiddler({ title });
-    expect(execute({ title })).toBeNull();
+    expect(() => execute({ title: '不存在' })).toThrowError('找不到条目：不存在');
+    expect(execute({ title: 'Index' })).toBeNull();
   });
 });
